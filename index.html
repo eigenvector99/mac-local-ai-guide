@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>맥 로컬 AI 에이전트 가이드</title>
+<meta name="claude:search" content="Apple Silicon 128GB 맥에서 Unsloth Desktop으로 로컬 LLM, 이미지·영상 생성, 범용 에이전트를 구축하는 인터랙티브 가이드입니다. 메모리 예산 계산기로 모델 조합을 고르고, Hugging Face에서 새 모델 목록을 불러와 추가하고, 단계별 설치 명령을 복사하고, 용도별 에이전트 실행 명령을 고릅니다. 어두운 바탕에 흰 글자, 붉은 강조색, 직각 모서리를 쓴 설치 매뉴얼입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 고급 잡지 화보처럼 차분한 기술 매뉴얼, 하십시오체
+   IDEA 128GB 통합 메모리를 가진 칩을 영화 스틸처럼 비춘 화보, 아래로 사양표와 설치 지면
+   PICTURE 전면 히어로의 칩 다이 일러스트, 그리고 실시간 128GB 메모리 막대
+   COLOUR #181818 바탕, #303030 카드, 흰 글자, #969696 본문, 붉은 #da291c는 주 버튼과 초과 표시에만
+   TYPE Inter 500(제목, 굵게 쓰지 않음) + Noto Sans KR, 버튼은 대문자 자간 1.4px
+   LAYOUT 상단 64px 내비, 전면 히어로, 96px 간격 밴드, 표는 흰 편집 밴드. 폰은 1열 */
+:root{color-scheme:dark;--canvas:#181818;--card:#303030;--ink:#fff;--body:#969696;--muted:#8f8f8f;--line:#303030;--light:#fff;--soft:#f7f7f7;--strong:#ebebeb;--line-l:#d2d2d2;--on-l:#181818;--red:#da291c;--red-a:#b01e0a;--warn:#f13a2c;--focus:#f6e500;
+--s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:32px;--s6:48px;--s7:64px;--s8:96px;--s9:128px;--ff:Inter,"Noto Sans KR",-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--canvas);color:var(--body);font:400 15px/1.7 var(--ff);overflow-x:clip;word-break:keep-all}
+a{color:var(--ink)}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(var(--s4),env(safe-area-inset-left,0px))}
+.band{padding-block:var(--s8)}
+.top{position:sticky;top:0;z-index:9;height:64px;background:var(--canvas);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:var(--s4);height:100%}
+.mark{color:var(--ink);font:500 15px/1 var(--ff);letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
+.top nav{display:flex;gap:var(--s1);overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.top nav a{flex:none;color:var(--ink);text-decoration:none;font:600 13px/1.4 var(--ff);letter-spacing:.65px;text-transform:uppercase;padding:14px 10px}
+.hero{position:relative;height:min(86svh,760px);min-height:520px;overflow:hidden;background:var(--canvas)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding-block:var(--s7) var(--s6);background:linear-gradient(180deg,transparent,rgba(24,24,24,.86) 46%,var(--canvas))}
+h1{color:var(--ink);font:500 clamp(32px,6.4vw,80px)/1.05 var(--ff);letter-spacing:-.02em;margin:0 0 var(--s3);max-width:15ch;text-wrap:balance}
+.hero p{color:#c8c8c8;max-width:56ch;margin:0 0 var(--s4);font-size:16px}
+.ctas{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:14px 32px;font:700 14px/1 var(--ff);letter-spacing:1.4px;text-transform:uppercase;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red)}
+.btn.pri:active{background:var(--red-a)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.lbl{display:block;color:var(--muted);font:600 11px/1.4 var(--ff);letter-spacing:1.1px;text-transform:uppercase;margin-bottom:var(--s2)}
+h2{color:var(--ink);font:500 clamp(26px,3vw,36px)/1.2 var(--ff);letter-spacing:-.01em;margin:0 0 var(--s3);text-wrap:balance}
+h3{color:var(--ink);font:500 18px/1.4 var(--ff);margin:var(--s5) 0 var(--s2)}
+.lead{max-width:68ch;margin:0 0 var(--s5);font-size:16px}
+p{margin:0 0 var(--s3);max-width:70ch}
+.pill{display:inline-block;background:var(--card);color:var(--ink);font:600 11px/1.4 var(--ff);letter-spacing:1.1px;padding:2px 10px;border-radius:9999px;vertical-align:2px;white-space:nowrap}
+.light .pill{background:var(--strong);color:var(--on-l)}
+.spec{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s7);align-items:flex-end;margin-bottom:var(--s4)}
+.spec .v{color:var(--ink);font:700 clamp(56px,8vw,80px)/1 var(--ff);letter-spacing:-1.6px;font-variant-numeric:tabular-nums}
+.spec .v.over{color:var(--red)}
+.spec .v small{font:500 22px var(--ff);letter-spacing:0;color:var(--body);margin-left:var(--s2)}
+.meter{display:flex;height:88px;border:1px solid #666;background:#202020}
+.seg{display:flex;flex-direction:column;justify-content:flex-end;padding:var(--s2);font:500 12px/1.3 var(--ff);overflow:hidden;white-space:nowrap;transition:flex-basis .4s ease}
+.seg b{font:700 18px/1.1 var(--ff)}
+.ticks{display:flex;justify-content:space-between;font:400 12px/1.4 var(--ff);color:var(--muted);margin-top:var(--s1)}
+#advice{margin-top:var(--s3);color:#c8c8c8}
+.live{margin-top:var(--s5);border-top:1px solid var(--line);padding-top:var(--s4)}
+.live .bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
+#liveMsg{color:#c8c8c8;font-size:14px;margin:0}
+#liveList{display:grid;gap:0;margin-top:var(--s3)}
+.lr{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,.6fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,.8fr) minmax(0,.8fr) 168px;gap:var(--s3);align-items:center;padding:var(--s2) 0;border-top:1px solid var(--line)}
+.lr a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere;font-weight:500}
+.lr small{display:block;color:var(--body);font-size:12px}
+.lr .meta{font-size:13px;white-space:nowrap}
+.lr .add{display:flex;gap:var(--s2);align-items:center}
+.lr input{width:72px;height:40px;background:var(--canvas);color:var(--ink);border:1px solid #666;border-radius:4px;padding:0 8px;font:16px var(--ff)}
+.btn.sm{height:40px;padding:0 var(--s3);font-size:12px}
+.lr.hd{border-top:0;padding-bottom:var(--s1)}
+.lr .aa{color:var(--ink);font-weight:500}
+.rank{display:grid;gap:0}
+.rk{display:grid;grid-template-columns:32px minmax(0,1.6fr) minmax(0,2fr) 120px;gap:var(--s3);align-items:center;padding:10px 0;border-bottom:1px solid var(--line-l);color:#4a4a4a;font-size:14px}
+.rk.hd{border-bottom:1px solid var(--on-l);color:var(--on-l);font:600 11px/1.4 var(--ff);letter-spacing:1.1px}
+.rk b{color:var(--on-l);font-weight:500}
+.rk .trk{display:flex;align-items:center;gap:var(--s2)}
+.rk .fill{height:10px;background:var(--on-l)}
+.rk .fill.no{background:#bdbdbd}
+.rk .v{color:var(--on-l);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok2{color:#03904a;font-weight:600}.no2{color:#8f8f8f}
+@media(max-width:640px){.rk{grid-template-columns:24px minmax(0,1fr) 64px}.rk .trk .fill{display:none}.rk .fit{grid-column:2/4;font-size:12px}}
+.lr.hd span{color:var(--muted);font:600 11px/1.4 var(--ff);letter-spacing:1.1px}
+.tier{color:var(--ink);font:500 16px/1.4 var(--ff);padding:var(--s4) 0 var(--s2);border-top:1px solid #666}
+.tier small{color:var(--body);font-size:13px;font-weight:400;margin-left:var(--s2)}
+.sorts{display:flex;flex-wrap:wrap;gap:0;margin-top:var(--s3)}
+.sorts button{height:40px;padding:0 var(--s3);font:700 12px/1 var(--ff);letter-spacing:1.1px;border:1px solid #666;background:transparent;color:var(--ink);cursor:pointer}
+.sorts button+button{border-left:0}
+.sorts button[aria-pressed=true]{background:var(--ink);color:var(--canvas)}
+dl.legend{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--s1) var(--s3);font-size:13px;margin:var(--s3) 0 0;color:var(--body)}
+dl.legend dt{color:var(--ink);font-weight:500}dl.legend dd{margin:0}
+@media(max-width:768px){.lr{grid-template-columns:minmax(0,1fr) auto 168px}.lr .meta{display:none}.lr .meta.aa{display:block}}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);margin-top:var(--s6)}
+fieldset{margin:0;border:0;background:var(--card);padding:var(--s4)}
+legend{float:left;width:100%;color:var(--ink);font:500 16px/1.4 var(--ff);padding:0;margin-bottom:var(--s2);display:flex;gap:var(--s2);align-items:center}
+.sw{width:14px;height:14px;display:inline-block;border:1px solid #666}
+label.o{display:flex;gap:var(--s3);align-items:flex-start;padding:10px 0;border-top:1px solid #3c3c3c;cursor:pointer;min-height:48px;clear:both}
+label.o input{appearance:none;width:18px;height:18px;margin:3px 0 0;border:1px solid var(--ink);flex:none;cursor:pointer}
+label.o input:checked{background:var(--ink);box-shadow:inset 0 0 0 4px var(--card)}
+.o .t{color:var(--ink);font-weight:500}
+.o .t span{display:block;color:var(--body);font-size:13px;font-weight:400}
+.o .gb{margin-left:auto;color:var(--ink);font:500 14px var(--ff);white-space:nowrap}
+.livery{background:var(--red);color:var(--ink)}
+.livery h2{font-size:clamp(24px,3vw,36px)}
+.livery .lbl{color:#ffd7d3}
+.stack3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);margin-top:var(--s5)}
+.stack3 div{border-top:1px solid rgba(255,255,255,.6);padding-top:var(--s3);color:#fff}
+.stack3 b{display:block;font:500 18px/1.4 var(--ff)}
+.light{background:var(--light);color:#4a4a4a}
+.light h2,.light h3{color:var(--on-l)}
+.light .lbl{color:#666}
+.light.soft{background:var(--soft)}
+.steps{display:grid;gap:0;counter-reset:n}
+.step{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--s4);border-top:1px solid var(--line);padding-block:var(--s5)}
+.step:before{counter-increment:n;content:counter(n,decimal-leading-zero);color:var(--ink);font:700 48px/1 var(--ff);letter-spacing:-1px}
+.step h3{margin-top:0}
+.code{position:relative;margin:var(--s2) 0 var(--s3)}
+pre{margin:0;background:#0f0f0f;border:1px solid var(--line);color:#e6e6e6;padding:var(--s3) var(--s4);padding-right:104px;overflow-x:auto;font:13.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace}
+.cp{position:absolute;top:var(--s2);right:var(--s2);height:32px;padding:0 var(--s3);font:700 11px/1 var(--ff);letter-spacing:1.1px;text-transform:uppercase;border:1px solid #666;background:var(--canvas);color:var(--ink);cursor:pointer}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;color:var(--ink);overflow-wrap:anywhere}
+.light code{color:var(--on-l);background:var(--strong);padding:1px 5px}
+pre code{color:inherit}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;color:var(--on-l);font:600 11px/1.4 var(--ff);letter-spacing:1.1px;text-transform:uppercase;padding:var(--s2) var(--s3) var(--s2) 0;border-bottom:1px solid var(--on-l)}
+td{padding:var(--s3) var(--s3) var(--s3) 0;border-bottom:1px solid var(--line-l);vertical-align:top;color:#4a4a4a}
+td b{color:var(--on-l);font-weight:500}
+td.r{text-align:right;white-space:nowrap;color:var(--on-l);font-weight:500;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s7)}
+.tog{display:flex;flex-wrap:wrap;gap:0;margin:var(--s2) 0 var(--s3)}
+.tog button{height:48px;padding:0 var(--s4);font:700 13px/1 var(--ff);letter-spacing:1.4px;border:1px solid var(--on-l);background:transparent;color:var(--on-l);cursor:pointer}
+.tog button+button{border-left:0}
+.tog button[aria-pressed=true]{background:var(--on-l);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--s2);margin-bottom:var(--s4)}
+.cards button{text-align:left;min-height:88px;padding:var(--s3);border:1px solid var(--card);background:var(--card);color:var(--ink);font:500 16px/1.4 var(--ff);cursor:pointer}
+.cards button span{display:block;color:var(--body);font-size:13px;font-weight:400;margin-top:var(--s1)}
+.cards button[aria-pressed=true]{border-color:var(--ink);background:var(--canvas)}
+.flow{display:grid;gap:0}
+.flow div{border:1px solid var(--line);padding:var(--s3) var(--s4);color:var(--ink)}
+.flow div+div{border-top:0}
+.flow .hub{background:var(--card)}
+.flow span{display:block;color:var(--body);font-size:13px}
+ul{margin:0 0 var(--s3);padding-left:20px;max-width:70ch}li{margin-bottom:var(--s2)}
+.alert{border-left:2px solid var(--warn);padding:var(--s2) var(--s3);margin:0 0 var(--s4);color:var(--on-l)}
+details{border-top:1px solid var(--line);padding:var(--s3) 0}
+summary{color:var(--ink);font-weight:500;cursor:pointer;min-height:32px}
+details p{margin:var(--s2) 0 0}
+.cta{text-align:center}
+.cta h2{margin-inline:auto;max-width:24ch}
+footer{border-top:1px solid var(--line);padding-block:var(--s7) var(--s6);font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s4)}
+.cols a{display:block;color:var(--body);text-decoration:none;padding:var(--s1) 0}
+@media(max-width:1024px){.grid4,.stack3{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:768px){.two{grid-template-columns:minmax(0,1fr);gap:var(--s6)}.mark{display:none}.top nav{margin-left:0}}
+@media(max-width:640px){.band{padding-block:var(--s7)}.grid4,.stack3,.cols{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:minmax(0,1fr);gap:var(--s2)}.step:before{font-size:32px}.seg span{display:none}table{font-size:13px}.stk thead{display:none}.stk tr{display:grid;padding-block:var(--s2);border-bottom:1px solid var(--line-l)}.stk td{display:flex;justify-content:space-between;gap:var(--s3);border:0;padding:2px 0;text-align:right}.stk td:before{content:attr(data-l);color:#666;font-size:12px;text-align:left}}
+@media(prefers-reduced-motion:reduce){.seg{transition:none}#glow{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="mark" href="#top">로컬 AI 가이드</a><nav aria-label="섹션"><a href="#plan">메모리</a><a href="#install">설치</a><a href="#model">모델</a><a href="#api">API</a><a href="#agent">에이전트</a><a href="#media">이미지·영상</a><a href="#fix">QnA</a></nav></div></header>
+
+<section class="hero" id="top" aria-label="소개">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <radialGradient id="sky" cx="62%" cy="30%" r="75%"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".55" stop-color="#1e1e1e"/><stop offset="1" stop-color="#121212"/></radialGradient>
+  <linearGradient id="pkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#1c1c1c"/></linearGradient>
+  <linearGradient id="die" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c5c5c"/><stop offset=".5" stop-color="#2b2b2b"/><stop offset="1" stop-color="#1a1a1a"/></linearGradient>
+  <linearGradient id="mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3d3d"/><stop offset="1" stop-color="#202020"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <pattern id="core" width="34" height="34" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="28" height="28" fill="#262626" stroke="#4a4a4a" stroke-width="1"/><rect x="9" y="9" width="16" height="16" fill="#1d1d1d"/></pattern>
+ </defs>
+ <rect width="1600" height="900" fill="url(#sky)"/>
+ <g transform="translate(1000 330) rotate(-8) skewX(-14)">
+  <rect x="-430" y="-280" width="860" height="560" fill="#0c0c0c" opacity=".7" transform="translate(40 60)"/>
+  <rect x="-430" y="-280" width="860" height="560" fill="url(#pkg)" stroke="#555"/>
+  <g id="pins" fill="#3a3a3a"></g>
+  <rect x="-200" y="-170" width="400" height="340" fill="url(#die)" stroke="#6a6a6a"/>
+  <rect x="-180" y="-150" width="360" height="300" fill="url(#core)" opacity=".9"/>
+  <rect x="-180" y="-150" width="360" height="3" fill="url(#edge)"/>
+  <rect id="glow" x="-180" y="40" width="360" height="2" fill="#da291c" opacity=".9"/>
+  <g fill="url(#mem)" stroke="#5a5a5a">
+   <rect x="-395" y="-240" width="150" height="220"/><rect x="-395" y="20" width="150" height="220"/>
+   <rect x="245" y="-240" width="150" height="220"/><rect x="245" y="20" width="150" height="220"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-opacity=".28"><path d="M-395 -240h150"/><path d="M-395 20h150"/><path d="M245 -240h150"/><path d="M245 20h150"/><path d="M-430 -280h860"/></g>
+ </g>
+</svg>
+<div class="cap"><div class="wrap">
+ <span class="lbl" style="color:#c8c8c8">Apple Silicon · 통합 메모리 128GB · 2026년 12월 기준</span>
+ <h1>Apple Silicon 맥에서 로컬 AI 구축</h1>
+ <p>Unsloth Desktop을 기반으로 LLM, 이미지·영상 생성, 에이전트를 설치하고 연결하는 방법을 안내합니다. M5 Max 40코어 GPU 구성을 기준으로 합니다.</p>
+ <div class="ctas"><a class="btn pri" href="#install">설치 시작</a><a class="btn" href="#plan">메모리 분할</a></div>
+</div></div>
+</section>
+
+<section class="band" id="plan"><div class="wrap">
+ <span class="lbl">01 · 메모리 분할</span>
+ <h2>128GB 메모리 분할</h2>
+ <p class="lead">LLM, 컨텍스트, 이미지, 영상 모델을 고르면 예상 메모리 사용량이 표시됩니다. 수치는 공식 문서와 커뮤니티 자료를 기준으로 하며, <span class="pill">추정</span> 표시는 아직 실측하지 않은 값입니다.</p>
+ <div class="spec"><div><span class="lbl">사용량</span><span class="v" id="tot">0</span><small class="v" style="font-size:22px">/ 128 GB</small></div><div><span class="lbl">남은 용량</span><span class="v" id="free">0</span></div></div>
+ <div class="meter" id="meter" role="img" aria-label="메모리 사용 막대"></div>
+ <div class="ticks"><span>0</span><span>32</span><span>64</span><span>96</span><span>128 GB</span></div>
+ <p id="advice"></p>
+ <div class="grid4" id="pick"></div>
+ <div class="live">
+  <div class="bar"><button class="btn" id="liveBtn" type="button">새 모델 목록 불러오기</button><button class="btn sm" id="liveClose" type="button" hidden>목록 닫기</button><button class="btn sm" id="liveReset" type="button" hidden>추가한 모델 지우기</button><p id="liveMsg">허깅페이스에서 지금 주목받는 오픈소스 모델을 불러옵니다. 용량을 입력하고 추가하면 위 선택지에 들어갑니다.</p></div>
+  <div class="sorts" id="sorts" role="group" aria-label="정렬" hidden><button data-s="aa" aria-pressed="true">성능순</button><button data-s="size" aria-pressed="false">규모순</button><button data-s="likes" aria-pressed="false">좋아요순</button><button data-s="dl" aria-pressed="false">다운로드순</button><button data-s="new" aria-pressed="false">최신순</button></div>
+  <div id="liveList"></div>
+  <dl class="legend" id="legend" hidden>
+   <dt>AA 지수</dt><dd>Artificial Analysis Intelligence Index입니다. 여러 벤치마크를 묶은 종합 점수로, 높을수록 성능이 좋습니다. 아래 오픈 모델 성능 표와 같은 스냅숏(2026년 12월 10일 조회)이며, 이름이 일치하는 모델에만 표시됩니다.</dd>
+   <dt>규모</dt><dd>모델 이름에 적힌 전체 파라미터 수와 활성 파라미터 수(MoE 모델의 A값)입니다. 같은 규모라도 세대와 학습 방식에 따라 성능 차이가 큽니다.</dd>
+   <dt>정렬</dt><dd>성능순은 AA 지수가 있는 모델을 점수순으로 먼저 보여 주고, 점수가 없는 모델은 규모순으로 뒤에 둡니다. 규모순은 대형 100B 이상, 중형은 20B~99B, 소형은 20B 미만입니다. 이름에 파라미터 수가 없으면 규모 미상으로 분류합니다.</dd>
+   <dt>좋아요</dt><dd>Hugging Face 사용자가 누른 좋아요 수입니다. 관심도를 보여 줍니다.</dd>
+   <dt>다운로드</dt><dd>최근 다운로드 수입니다. 실제 사용량을 가늠하는 데 씁니다.</dd>
+   <dt>갱신일</dt><dd>모델 저장소가 마지막으로 바뀐 날짜입니다.</dd>
+   <dt>예상 용량</dt><dd>전체 파라미터 수로 4bit 양자화 기준을 대략 계산한 값(파라미터 × 0.6GB)입니다. 추가하기 전에 모델 카드에서 실제 파일 크기를 확인하고 고쳐 넣으십시오.</dd>
+  </dl>
+ </div>
+</div></section>
+
+<section class="band livery"><div class="wrap">
+ <span class="lbl">권장 구성</span>
+ <h2>본 가이드라인 기준안내</h2>
+ <div class="stack3">
+  <div><b>플랫폼</b>Unsloth Desktop (MLX·GGUF)</div>
+  <div><b>주력 LLM</b><span id="bLLM">Qwen4-35B-A3B 8bit</span></div>
+  <div><b>이미지·영상</b><span id="bMedia">FLUX.2 Klein 4B · Wan 2.2</span></div>
+  <div><b>에이전트</b>Unsloth 채팅 · Hermes Agent</div>
+ </div>
+</div></section>
+
+<section class="band light" id="rank"><div class="wrap">
+ <span class="lbl">오픈 모델 성능</span>
+ <h2>오픈 웨이트 모델 성능 순위</h2>
+ <p>Artificial Analysis Intelligence Index 기준이며, 2026년 12월 10일에 조회한 스냅숏입니다. 128GB 적합 여부는 4bit 양자화 기준 추정입니다. 최신 점수는 <a href="https://artificialanalysis.ai/leaderboards/models" style="color:var(--on-l)">Artificial Analysis 리더보드</a>에서 확인하십시오.</p>
+ <div class="rank" id="rankList"></div>
+</div></section>
+
+<section class="band" id="install"><div class="wrap">
+ <span class="lbl">02 · 설치</span>
+ <h2>Unsloth Desktop 설치</h2>
+ <p class="lead">Unsloth Desktop은 모델 구동, 이미지·영상·음성 생성, 도구 호출, MCP, 외부 에이전트 연결을 한 앱에 담은 오픈소스 앱입니다. 현재 베타 단계입니다.</p>
+ <div class="steps">
+  <div class="step"><div><h3>데스크톱 앱을 받습니다</h3><p><a href="https://unsloth.ai/download/mac">unsloth.ai/download/mac</a>에서 .dmg 파일을 받아 응용 프로그램 폴더로 옮긴 뒤 실행하십시오. 처음 실행할 때 8888 포트 사용 여부를 물으면 허용하십시오.</p></div></div>
+  <div class="step"><div><h3>터미널로 설치할 수도 있습니다</h3><p>브라우저에서 쓰는 Studio 버전입니다. 같은 명령으로 업데이트도 됩니다.</p>
+   <div class="code"><pre><code>brew install --cask unsloth
+# 또는
+curl -fsSL https://unsloth.ai/install.sh | sh
+
+unsloth studio      # 브라우저에서 http://localhost:8888</code></pre></div></div></div>
+  <div class="step"><div><h3>저장 공간을 확보합니다</h3><p>LLM에 40~70GB, 이미지 모델에 10~20GB, 영상 모델에 수십 GB가 필요합니다. 200GB 이상 비워 두기를 권장합니다 <span class="pill">추정</span>. 받은 모델은 <code>~/.cache/huggingface/hub/</code>에 저장됩니다.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band light" id="model"><div class="wrap two">
+ <div>
+  <span class="lbl">03 · 모델</span>
+  <h2>주력 모델: Qwen4-35B-A3B</h2>
+  <p>2026년 12월 3일에 공개된 모델로, Apache 2.0 라이선스와 1M 토큰 컨텍스트, 이미지 입력을 지원합니다. 활성 파라미터가 3B여서 빠르고, 8bit로 올려도 이미지·영상 모델이 쓸 공간이 남습니다.</p>
+  <div class="scroll"><table class="stk"><thead><tr><th>버전</th><th>용량</th><th>특징</th></tr></thead><tbody id="modelRows">
+   <tr><td data-l="버전"><b>GGUF UD-Q8_K_XL</b> 권장</td><td class="r" data-l="용량">~41 GB</td><td data-l="특징">비전 지원, MTP 내장으로 디코딩 약 1.3배</td></tr>
+   <tr><td data-l="버전"><b>GGUF 6bit 계열</b></td><td class="r" data-l="용량">~30 GB</td><td data-l="특징">이미지·영상에 메모리를 더 남길 때</td></tr>
+   <tr><td data-l="버전"><b>MLX 4bit</b></td><td class="r" data-l="용량">34 GB</td><td data-l="특징">텍스트 전용, MTP 없음</td></tr>
+   <tr><td data-l="버전"><b>gpt-oss-120b MXFP4</b></td><td class="r" data-l="용량">~65 GB</td><td data-l="특징">도구 호출 안정성을 우선할 때의 대안</td></tr>
+  </tbody></table></div>
+ </div>
+ <div>
+  <span class="lbl">필수 설정</span>
+  <h2>컨텍스트와 샘플링 설정</h2>
+  <p>기본 컨텍스트가 4096 토큰이어서 에이전트로 쓰면 앞의 내용을 금방 잊습니다. 64K~128K로 늘리고, 도구 호출 자동 복구(Self-healing tool calls)를 켜십시오.</p>
+  <div class="tog" role="group" aria-label="샘플링 모드"><button id="mT" aria-pressed="true">THINKING · 에이전트</button><button id="mF" aria-pressed="false">NON-THINKING · 대화</button></div>
+  <div class="scroll"><table><thead><tr><th>temperature</th><th>top_p</th><th>top_k</th><th>min_p</th><th>presence</th></tr></thead><tbody><tr id="samp"></tr></tbody></table></div>
+  <p style="margin-top:16px">값을 비워 두면 Unsloth가 모델별 권장값을 자동으로 적용합니다.</p>
+ </div>
+</div></section>
+
+<section class="band" id="api"><div class="wrap two">
+ <div>
+  <span class="lbl">04 · API</span>
+  <h2>로컬 API 사용</h2>
+  <p>Settings → API에서 키를 만들면 <code>http://localhost:8888/v1</code>이 OpenAI 호환 서버가 됩니다. Anthropic 형식(<code>/v1/messages</code>)도 지원하므로 Claude Code를 그대로 연결할 수 있습니다.</p>
+  <div class="code"><pre><code>export UNSLOTH_API_KEY=sk-unsloth-...
+curl http://localhost:8888/v1/models \
+  -H "Authorization: Bearer $UNSLOTH_API_KEY"
+
+curl http://localhost:8888/v1/chat/completions \
+  -H "Authorization: Bearer $UNSLOTH_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"모델ID","messages":[{"role":"user","content":"안녕하십니까"}]}'</code></pre></div>
+  <p>모델 ID에는 <code>/v1/models</code> 응답의 <code>id</code> 값을 그대로 쓰십시오.</p>
+ </div>
+ <div>
+  <span class="lbl">주요 엔드포인트</span>
+  <div class="flow">
+   <div><code>/v1/chat/completions</code><span>채팅, 스트리밍, 도구 호출</span></div>
+   <div><code>/v1/messages</code><span>Anthropic 호환 (Claude Code)</span></div>
+   <div><code>/v1/images/generations</code><span>이미지 생성</span></div>
+   <div><code>/v1/videos</code><span>영상 생성 작업, 상태 조회, 내려받기</span></div>
+   <div><code>/v1/audio/speech</code><span>음성 합성 (전사와 번역도 지원)</span></div>
+  </div>
+  <p style="margin-top:24px">다른 기기에서 쓰려면 <code>unsloth studio --secure</code>로 Cloudflare HTTPS 주소를 엽니다. 이때는 <code>stream:false</code>로 요청하고 강한 비밀번호를 쓰십시오.</p>
+ </div>
+</div></section>
+
+<section class="band" id="agent" style="border-top:1px solid var(--line)"><div class="wrap two">
+ <div>
+  <span class="lbl">05 · 에이전트</span>
+  <h2>용도별 에이전트 연결</h2>
+  <p><code>unsloth start</code>는 공급자, 모델, 컨텍스트 설정을 자동으로 채운 별도 환경에서 에이전트를 실행합니다. 기존 설정은 바뀌지 않습니다.</p>
+  <div class="cards" id="agents" role="group" aria-label="용도"></div>
+  <div class="code"><pre><code id="agCmd"></code></pre></div>
+  <p id="agNote"></p>
+ </div>
+ <div>
+  <span class="lbl">전체 구조</span>
+  <div class="flow">
+   <div>에이전트<span>Unsloth 채팅 · Hermes · OpenClaw · Claude Code · DeepSeek Harness</span></div>
+   <div class="hub">Unsloth Desktop<span>LLM · 이미지 · 영상 · 음성 / Python·Bash 샌드박스, 웹 검색, 딥리서치, 폴더 RAG</span></div>
+   <div>MCP 도구<span>unsloth-media-mcp(이미지·영상) · Context7 · Exa · Hugging Face</span></div>
+  </div>
+  <h3>Unsloth 채팅의 기본 도구</h3>
+  <ul>
+   <li>채팅 도구 막대에서 코드 실행, 웹 검색, 도구 호출 자동 복구를 켭니다.</li>
+   <li>로컬 폴더를 연결하면 파일 변경이 자동으로 반영되는 RAG로 쓸 수 있습니다.</li>
+   <li>MCP 버튼에는 Context7, Exa, Hugging Face가 기본으로 들어 있습니다. Exa를 켜면 기본 검색 도구는 꺼집니다.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="media" style="border-top:1px solid var(--line)"><div class="wrap">
+ <span class="lbl">06 · 이미지·영상</span>
+ <h2>이미지·영상 생성 도구 연결</h2>
+ <p class="lead">Unsloth의 이미지·영상 API를 MCP 도구 4개(<code>generate_image</code>, <code>generate_video</code>, <code>video_status</code>, <code>list_models</code>)로 감싼 서버 unsloth-media-mcp를 함께 제공합니다. 결과물은 <code>~/UnslothMedia/</code>에 저장됩니다.</p>
+ <div class="steps">
+  <div class="step"><div><h3>Unsloth에서 준비합니다</h3><p>Settings → API에서 키를 만들고 Switch image and video model by request를 켜십시오. 요청이 들어올 때 필요한 모델만 올리므로 메모리를 아낄 수 있습니다. Images, Video 화면에서 쓸 모델을 미리 받아 두십시오.</p></div></div>
+  <div class="step"><div><h3>서버를 설치하고 실행합니다</h3>
+   <div class="code"><pre><code>python3 -m venv ~/.venvs/unsloth-media
+~/.venvs/unsloth-media/bin/pip install "mcp&gt;=1.20" httpx
+export UNSLOTH_API_KEY=sk-unsloth-...
+~/.venvs/unsloth-media/bin/python server.py --http 7090</code></pre></div></div></div>
+  <div class="step"><div><h3>에이전트에 등록합니다</h3><p>Unsloth 채팅: MCP → Add custom MCP → URL <code>http://127.0.0.1:7090/mcp</code> → Test connection → Add server 순서로 진행하십시오.</p><p>Claude Code:</p>
+   <div class="code"><pre><code>claude mcp add unsloth-media -e UNSLOTH_API_KEY=$UNSLOTH_API_KEY \
+  -- ~/.venvs/unsloth-media/bin/python /경로/server.py</code></pre></div>
+   <p>Hermes와 OpenClaw는 각 에이전트의 MCP 설정에 같은 명령을 stdio 서버로 등록합니다 <span class="pill">추정</span>.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band light soft"><div class="wrap two">
+ <div>
+  <span class="lbl">모델과 라이선스</span>
+  <h2>모델별 라이선스</h2>
+  <div class="scroll"><table class="stk"><thead><tr><th>모델</th><th>용도</th><th>라이선스</th></tr></thead><tbody id="licRows">
+   <tr><td data-l="모델"><b>FLUX.2 Klein 4B</b></td><td data-l="용도">이미지·편집, 비교 자료에서 가장 빠름</td><td data-l="라이선스">Apache 2.0</td></tr>
+   <tr><td data-l="모델"><b>Z-Image Turbo</b></td><td data-l="용도">이미지, 적은 메모리</td><td data-l="라이선스">Apache 2.0</td></tr>
+   <tr><td data-l="모델"><b>Qwen-Image 2.1 Turbo</b></td><td data-l="용도">이미지</td><td data-l="라이선스">연구·평가 전용</td></tr>
+   <tr><td data-l="모델"><b>Wan 2.2</b> (5B, A14B)</td><td data-l="용도">영상</td><td data-l="라이선스">Apache 2.0</td></tr>
+   <tr><td data-l="모델"><b>LTX 계열</b></td><td data-l="용도">영상</td><td data-l="라이선스">연 매출 1천만 달러 미만 무료</td></tr>
+  </tbody></table></div>
+ </div>
+ <div>
+  <span class="lbl">유의 사항</span>
+  <h2>MiniMax H3 사용 제한</h2>
+  <p class="alert">라이선스가 한국, 미국, EU, 영국을 사용 지역에서 제외합니다. 본 가이드라인은 영상 기본 모델로 Wan 2.2를 사용합니다.</p>
+  <ul style="color:#4a4a4a">
+   <li>맥에서는 영상 한 편을 만드는 데 수 분 이상 걸립니다. <code>generate_video</code>에 <code>wait=false</code>를 지정하고 나중에 <code>video_status</code>로 받는 방식이 편리합니다.</li>
+   <li>영상 API의 세부 요청 항목은 <code>http://localhost:8888/docs</code>에서 확인하고, 필요한 값은 <code>extra_json</code>으로 넘기십시오.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="fix"><div class="wrap two">
+ <div>
+  <span class="lbl">07 · QnA</span>
+  <h2>QnA</h2>
+  <details open><summary>대화가 앞의 내용을 금방 잊습니다</summary><p>컨텍스트 길이가 기본값 4096인지 확인하고 64K 이상으로 늘리십시오.</p></details>
+  <details><summary>같은 말을 반복합니다</summary><p>더 큰 양자화 버전으로 바꾸거나 presence_penalty를 1.5로 설정하십시오. 아주 작은 양자화에서 자주 생깁니다.</p></details>
+  <details><summary>로컬 명령 MCP가 차단됩니다</summary><p>원격·LAN 접속을 켜면 stdio MCP가 차단됩니다. 서버를 127.0.0.1에 HTTP로 띄우고 URL로 추가하십시오. <code>UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1</code>은 네트워크로 로그인한 누구나 맥에서 프로그램을 실행할 수 있게 하므로 피하십시오.</p></details>
+  <details><summary>메모리가 부족합니다</summary><p>메모리 분할에서 영상 모델을 빼 보고, Switch by request를 켜서 필요할 때만 올리십시오.</p></details>
+  <details><summary>내려받기 진행률이 보이지 않습니다</summary><p>현재 앱의 알려진 한계입니다. 잠시 기다리면 완료됩니다.</p></details>
+ </div>
+ <div>
+  <span class="lbl">안전 수칙</span>
+  <h2>보안 유의 사항</h2>
+  <ul>
+   <li>신뢰할 수 있는 MCP 서버만 연결하십시오.</li>
+   <li>웹 검색과 MCP를 함께 쓰면 웹 페이지에 숨은 지시가 도구 호출을 일으킬 수 있습니다. 파일 삭제나 전송 같은 민감한 도구는 사람의 확인을 거치도록 두십시오.</li>
+   <li><code>--yolo</code>(확인 없이 실행)는 기본으로 쓰지 마십시오.</li>
+   <li>128GB로는 1조 파라미터급 상용 최상위 모델(Kimi, GLM-5.3, DeepSeek)을 올릴 수 없습니다. 그 수준이 필요하면 512GB M5 Ultra나 여러 대를 묶은 구성이 필요합니다.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band cta" style="border-top:1px solid var(--line)"><div class="wrap">
+ <h2>설치 절차로 이동</h2>
+ <p style="margin:0 auto 32px">앱과 모델은 빠르게 바뀝니다. 설치 전에 공식 문서를 한 번 확인하십시오.</p>
+ <a class="btn pri" href="#install">설치 시작</a>
+</div></section>
+
+<footer><div class="wrap">
+ <div class="cols">
+  <div><span class="lbl">Unsloth</span><a href="https://unsloth.ai/docs/desktop">Desktop 소개</a><a href="https://unsloth.ai/docs/get-started/install/mac.md">Mac 설치</a><a href="https://unsloth.ai/docs/basics/api">API</a></div>
+  <div><span class="lbl">연결</span><a href="https://unsloth.ai/docs/basics/mcp">MCP</a><a href="https://unsloth.ai/docs/integrations/unsloth-start">unsloth start</a><a href="https://unsloth.ai/docs/integrations/hermes-agent">Hermes Agent</a></div>
+  <div><span class="lbl">모델</span><a href="https://unsloth.ai/docs/models/qwen4">Qwen4 실행</a><a href="https://unsloth.ai/docs/models/minimax-h3">MiniMax H3</a><a href="https://openclawdc.com/blog/best-local-llms-128gb-ram/">128GB용 LLM</a></div>
+  <div><span class="lbl">이미지·영상</span><a href="https://www.teamday.ai/blog/best-local-image-generation-models-2026">로컬 이미지 모델 비교</a><a href="https://vdf.ai/blog/best-local-video-generation-models/">로컬 영상 모델 비교</a></div>
+  <div><span class="lbl">하드웨어·리뷰</span><a href="https://www.macrumors.com/2026/08/25/apple-unveils-new-mac-studio-m5-max-m5-ultra">Mac Studio M5</a><a href="https://www.infoworld.com/article/4211593/hands-on-with-unsloth-desktop-for-running-and-training-llms-locally.html">Unsloth Desktop 리뷰</a></div>
+ </div>
+ <p style="margin-top:48px">2026년 12월 10일 기준으로 작성했습니다.</p>
+</div></footer>
+
+<script>
+{
+const G=[
+ {k:'llm',t:'LLM',c:'#ffffff',f:'#181818',o:[['q8','Qwen4-35B-A3B Q8','권장 · 비전 · MTP',41,0],['q6','Qwen4-35B-A3B Q6','여유형',30,0],['mlx','Qwen4-35B-A3B MLX 4bit','텍스트 전용',34,0],['oss','gpt-oss-120b','도구 호출 안정성',65,0]]},
+ {k:'ctx',t:'컨텍스트(KV 캐시)',c:'#c8c8c8',f:'#181818',o:[['c32','32K','짧은 작업',2,1],['c64','64K','일반 에이전트',4,1],['c128','128K','긴 문서·장기 작업',8,1]]},
+ {k:'img',t:'이미지',c:'#969696',f:'#181818',o:[['none','없음','필요할 때만 올림',0,0],['flux','FLUX.2 Klein 4B','빠름 · 편집',11,0],['zimg','Z-Image Turbo','적은 메모리',6,0]]},
+ {k:'vid',t:'영상',c:'#5a5a5a',f:'#ffffff',o:[['none','없음','필요할 때만 올림',0,0],['wan5','Wan 2.2 TI2V-5B','가벼운 영상',24,1],['wan14','Wan 2.2 A14B FP8','고품질 영상',30,1]]}
+];
+const SYS={t:'macOS·앱',c:'#303030',f:'#ffffff',v:16};
+let sel={llm:'q8',ctx:'c128',img:'flux',vid:'wan5'};
+try{const s=JSON.parse(localStorage.getItem('mem-sel')||'null');if(s)sel={...sel,...s}}catch(e){}
+let custom=[];
+try{custom=JSON.parse(localStorage.getItem('mem-custom')||'[]')||[]}catch(e){}
+for(const c of custom){const g=G.find(x=>x.k===c.k);if(g&&!g.o.some(o=>o[0]===c.id))g.o.push([c.id,c.name,'불러온 모델',c.gb,1])}
+const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+const pick=document.getElementById('pick');
+function renderPick(){pick.innerHTML=G.map(g=>`<fieldset><legend><i class="sw" style="background:${g.c}"></i>${g.t}</legend>${g.o.map(o=>`<label class="o"><input type="radio" name="${g.k}" id="${g.k}-${esc(o[0])}" value="${esc(o[0])}"><span class="t">${esc(o[1])}${o[4]?' <i class="pill" style="font-style:normal">추정</i>':''}<span>${o[2]}</span></span><span class="gb">${o[3]?o[3]+' GB':'0'}</span></label>`).join('')}</fieldset>`).join('')}
+renderPick();
+const get=k=>{const g=G.find(x=>x.k===k);return g.o.find(o=>o[0]===sel[k])||g.o[0]};
+const REPO={q8:'unsloth/Qwen4-35B-A3B-GGUF',q6:'unsloth/Qwen4-35B-A3B-GGUF',mlx:'unsloth/Qwen4-35B-A3B-MLX-4bit',oss:'unsloth/gpt-oss-120b-GGUF'};
+const CTX={c32:32768,c64:65536,c128:131072};
+function repoOf(){const id=String(sel.llm);return id.startsWith('c-')?id.slice(2):(REPO[id]||REPO.q8)}
+let onSel=()=>{};
+const LBASE={llm:'Qwen4-35B-A3B 8bit'};
+function renderExtras(){
+ const l=get('llm'),im=get('img'),vd=get('vid');
+ document.getElementById('bLLM').textContent=String(l[0]).startsWith('c-')?l[1]:l[1].replace(' Q8',' 8bit').replace(' Q6',' 6bit');
+ const media=[im,vd].map(o=>o[0]==='none'?'요청 시 로드':o[1]).join(' · ');
+ document.getElementById('bMedia').textContent=media;
+ for(const id of ['modelRows','licRows'])for(const tr of [...document.getElementById(id).querySelectorAll('tr.cx')])tr.remove();
+ for(const c of custom){
+  const lic=c.license?c.license:'모델 카드 확인';
+  const a=`<a href="https://huggingface.co/${esc(c.name)}" target="_blank" rel="noopener" style="color:inherit">${esc(c.name)}</a>`;
+  if(c.k==='llm')document.getElementById('modelRows').insertAdjacentHTML('beforeend',`<tr class="cx"><td data-l="버전"><b>${a}</b> 불러온 모델</td><td class="r" data-l="용량">~${esc(c.gb)} GB</td><td data-l="특징">라이선스: ${esc(lic)} · 비전, MTP, 권장 설정은 모델 카드 확인</td></tr>`);
+  else document.getElementById('licRows').insertAdjacentHTML('beforeend',`<tr class="cx"><td data-l="모델"><b>${a}</b></td><td data-l="용도">${c.k==='img'?'이미지':'영상'} · 불러온 모델</td><td data-l="라이선스">${esc(lic)}</td></tr>`);
+ }
+}
+function render(){
+ for(const g of G){const el=document.getElementById(g.k+'-'+sel[g.k]);if(el)el.checked=true}
+ const parts=G.map(g=>({t:g.t,v:get(g.k)[3],c:g.c,f:g.f})).concat([SYS]).filter(p=>p.v>0);
+ const tot=parts.reduce((a,p)=>a+p.v,0),scale=Math.max(128,tot),free=128-tot;
+ const m=document.getElementById('meter');
+ m.innerHTML=parts.map(p=>`<div class="seg" style="flex:0 0 ${p.v/scale*100}%;background:${p.c};color:${p.f}"><b>${p.v}</b><span>${p.t}</span></div>`).join('');
+ m.style.borderColor=free<0?'#da291c':'';
+ document.getElementById('tot').textContent=tot;
+ const fe=document.getElementById('free');fe.textContent=free<0?'−'+(-free):free;fe.className='v'+(free<0?' over':'');
+ const ad=document.getElementById('advice');
+ if(free<0)ad.textContent=`${-free}GB가 초과됩니다. 이 조합은 동시에 올릴 수 없습니다. 영상 모델을 "없음"으로 두고 Switch by request로 필요할 때만 올리거나, LLM을 Q6로 낮추십시오.`;
+ else if(free<12)ad.textContent='올라가기는 하지만 여유가 적습니다. 브라우저나 다른 앱이 메모리를 더 쓰면 스왑이 생겨 느려질 수 있으므로, 영상 모델은 요청할 때만 올리기를 권장합니다.';
+ else ad.textContent='';
+ try{localStorage.setItem('mem-sel',JSON.stringify(sel))}catch(e){}
+ renderExtras();onSel();
+}
+pick.addEventListener('change',e=>{if(e.target.name){sel[e.target.name]=e.target.value;render()}});
+render();
+
+const TASK={'text-generation':'llm','image-text-to-text':'llm','any-to-any':'llm','text-to-image':'img','image-to-image':'img','text-to-video':'vid','image-to-video':'vid','video-to-video':'vid'};
+const GN={llm:'LLM',img:'이미지',vid:'영상'};
+const lBtn=document.getElementById('liveBtn'),lMsg=document.getElementById('liveMsg'),lList=document.getElementById('liveList'),lReset=document.getElementById('liveReset');
+lReset.hidden=!custom.length;
+function params(id){const m=String(id).match(/(\d+(?:\.\d+)?)B(?:-A(\d+(?:\.\d+)?)B)?(?![a-z])/i);return m?{t:parseFloat(m[1]),a:m[2]?parseFloat(m[2]):null}:null}
+const AA=[
+ ['Kimi K3.1 Pro',47,/kimi-k3\.1/i,0],['Qwen3.8-Flash-Next',28,/qwen3\.8-flash-next/i,2],['GLM-5.3-Flash',28,/glm-5\.3-flash/i,0],['MiniMax-M3.1-Flash',29,/minimax-m3\.1-flash/i,0],
+ ['Mistral Large 4',26,/mistral-large-4/i,0],['Muse Spark Open',25,/muse-spark-open/i,0],['Qwen4-35B-A3B',25,/qwen4-35b-a3b/i,1],['DeepSeek V4.1 Flash',32,/deepseek-v4\.1-flash/i,0],
+ ['DeepSeek V4 Pro',23,/deepseek-v4-pro/i,0],['Inkling 2 Mini',20,/inkling-2-mini/i,1],['Nemotron 3.5 Super VL',14,/nemotron-3\.5-super/i,3],['Nemotron 3 Ultra 550B',12,/nemotron-3-ultra/i,0],
+ ['MiniCPM5-15B-A2.5B',11,/minicpm5-15b/i,1],['Gemma 4 E4B',5,/gemma-4-e4b/i,1],['Gemma 4 31B',4,/gemma-4-31b/i,1],['Gemma 4 26B-A4B',4,/gemma-4-26b/i,1],
+ ['Mistral Small 4',4,/mistral-small-4/i,1],['gpt-oss-120b',4,/gpt-oss-120b/i,1],['Nemotron 3 Nano 4B',2,/nemotron-3-nano-4b/i,1]
+].sort((a,b)=>b[1]-a[1]);
+const FIT=['맞지 않음','적합','빠듯함 (추정)','확인 필요'];
+function aaOf(path){const h=AA.find(a=>a[2].test(String(path)));return h?h[1]:null}
+{const mx=AA[0][1];document.getElementById('rankList').innerHTML='<div class="rk hd"><span>순위</span><span>모델</span><span>AA 지수</span><span class="fit">128GB 적합</span></div>'+AA.map((a,i)=>`<div class="rk"><span class="v">${i+1}</span><b>${esc(a[0])}</b><span class="trk"><i class="fill${a[3]===0?' no':''}" style="width:${Math.round(a[1]/mx*100)}%"></i><span class="v">${a[1]}</span></span><span class="fit ${a[3]===1?'ok2':a[3]===0?'no2':''}">${FIT[a[3]]}</span></div>`).join('')}
+const TIERS=[['big','대형','100B 이상',p=>p&&p.t>=100],['mid','중형','20B~99B',p=>p&&p.t>=20&&p.t<100],['small','소형','20B 미만',p=>p&&p.t<20],['unk','규모 미상','이름에 파라미터 수 없음',p=>!p]];
+let rows=[],sortBy='aa';
+function rowHtml(e){const p=e.p,i=e.i;return `<div class="lr"><div><a href="https://huggingface.co/${esc(e.path)}" target="_blank" rel="noopener">${esc(e.path)}</a><small>${GN[e.k]} · ${esc(e.task)}</small></div><span class="meta aa">${e.aa==null?'-':e.aa}</span><span class="meta sz">${p?esc(p.t)+'B'+(p.a?' / '+esc(p.a)+'B':''):'-'}</span><span class="meta">${Number(e.likes||0).toLocaleString('ko-KR')}</span><span class="meta">${Number(e.downloads||0).toLocaleString('ko-KR')}</span><span class="meta">${esc(String(e.updated_at||'').slice(0,10))}</span><span class="add"><input type="number" min="1" max="200" id="lg-${i}" value="${guess(e.path)}" aria-label="예상 용량 GB" placeholder="GB"><button class="btn sm" type="button" data-i="${i}">추가</button></span></div>`}
+function drawList(){
+ const hd='<div class="lr hd"><span>모델 · 분류</span><span class="meta aa">AA 지수</span><span class="meta sz">규모 (전체/활성)</span><span class="meta">좋아요</span><span class="meta">다운로드</span><span class="meta">갱신일</span><span>예상 용량 GB</span></div>';
+ const by={likes:(a,b)=>(b.likes||0)-(a.likes||0),dl:(a,b)=>(b.downloads||0)-(a.downloads||0),new:(a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')),size:(a,b)=>(b.p?b.p.t:-1)-(a.p?a.p.t:-1),aa:(a,b)=>((b.aa??-1)-(a.aa??-1))||((b.p?b.p.t:-1)-(a.p?a.p.t:-1))};
+ const list=[...rows].sort(by[sortBy]);
+ if(sortBy==='size')lList.innerHTML=hd+TIERS.map(t=>{const g=list.filter(e=>t[3](e.p));return g.length?`<div class="tier">${t[1]}<small>${t[2]} · ${g.length}개</small></div>`+g.map(rowHtml).join(''):''}).join('');
+ else if(sortBy==='aa'){const a=list.filter(e=>e.aa!=null),n=list.filter(e=>e.aa==null);lList.innerHTML=hd+(a.length?`<div class="tier">점수 있음<small>AA 지수 높은 순 · ${a.length}개</small></div>`+a.map(rowHtml).join(''):'')+(n.length?`<div class="tier">점수 없음<small>리더보드에 없는 모델, 규모순 · ${n.length}개</small></div>`+n.map(rowHtml).join(''):'')}
+ else lList.innerHTML=hd+list.map(rowHtml).join('');
+ for(const b of document.querySelectorAll('#sorts button'))b.setAttribute('aria-pressed',b.dataset.s===sortBy);
+}
+function showList(on){lList.hidden=!on;document.getElementById('sorts').hidden=!on;document.getElementById('legend').hidden=!on;document.getElementById('liveClose').hidden=!on}
+document.getElementById('liveClose').addEventListener('click',()=>{showList(false);lMsg.textContent='목록을 닫았습니다. 다시 보려면 새 모델 목록 불러오기를 누르십시오.';lBtn.focus()});
+document.getElementById('sorts').addEventListener('click',ev=>{const b=ev.target.closest('button[data-s]');if(b){sortBy=b.dataset.s;drawList()}});
+function guess(id){const m=String(id).match(/(\d+(?:\.\d+)?)B(?![a-z])/i);return m?Math.max(1,Math.round(parseFloat(m[1])*0.6)):''}
+function entries(p){if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){return[]}}const out=[];for(const r of (p&&p.results)||[]){for(const e of (r.result&&r.result.entries)||[])out.push(e)}return out}
+function errText(e){const c=e&&e.code;
+ if(c==='server_not_connected'||c==='selection_required')return '허깅페이스 커넥터가 연결되어 있지 않습니다. claude.ai 설정 → 커넥터에서 확인하십시오.';
+ if(c==='needs_reauth')return '허깅페이스 커넥터를 다시 연결해야 합니다. claude.ai 설정 → 커넥터에서 다시 연결하십시오.';
+ if(c==='approval_required')return '커넥터 사용 허용이 필요합니다. 버튼을 다시 누르고 허용하십시오.';
+ if(c==='not_in_manifest'||c==='blocked_by_policy')return '이 화면에서는 허깅페이스 커넥터를 사용할 수 없습니다.';
+ if(c==='server_unavailable')return 'Hugging Face 서버가 응답하지 않습니다. 잠시 후 다시 시도하십시오.';
+ if((c==='held_export'||c==='api')&&e.message)return e.message;
+ return '목록을 불러오지 못했습니다. '+(e&&e.message?e.message:'');}
+function hfUrl(author){const u=new URLSearchParams({sort:'trendingScore',limit:'20'});if(author)u.set('author',author);for(const x of ['likes','downloads','pipeline_tag','lastModified','tags'])u.append('expand[]',x);return 'https://huggingface.co/api/models?'+u}
+function licOf(tags){const t=(tags||[]).find(x=>String(x).startsWith('license:'));return t?String(t).slice(8):null}
+async function hfApi(){
+ const res=await Promise.all([hfUrl(''),hfUrl('mlx-community')].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})));
+ return res.flat().map(m=>({path:m.id,task:m.pipeline_tag,likes:m.likes,downloads:m.downloads,updated_at:m.lastModified,license:licOf(m.tags)}));
+}
+lBtn.addEventListener('click',async()=>{
+ lBtn.disabled=true;lMsg.textContent='불러오는 중입니다.';
+ const mcp=await (window.claude?.use?window.claude.use('mcp'):Promise.resolve(null)).catch(()=>null);
+ let srv='허깅페이스',list=[],when=new Date();
+ try{
+  if(mcp){
+   try{const lt=await mcp.listTools();const f=(lt.servers||[]).find(x=>(x.tools||[]).some(t=>t.name==='hf_fs'));if(f)srv=f.server}catch(x){}
+   const r=await mcp.callTool(srv,'hf_fs',{operations:[{cmd:'ls',args:['hf://models/trending','--limit','20']},{cmd:'search',args:['hf://models/mlx-community','--sort','trendingScore','--limit','20']}]});
+   list=entries(r.payload);if(r.cache)when=new Date(r.cache.storedAt);
+  }else{
+   try{list=await hfApi()}catch(x){throw {message:'허깅페이스에 연결하지 못했습니다. 네트워크를 확인하고 잠시 후 다시 시도하십시오.',code:'api'}}
+  }
+  const seen=new Set();rows=[];
+  for(const e of list){const k=TASK[e.task];if(!k||seen.has(e.path))continue;seen.add(e.path);rows.push({...e,k,p:params(e.path),aa:k==='llm'?aaOf(e.path):null,i:rows.length})}
+  lMsg.textContent=rows.length?`${rows.length}개 모델을 불러왔습니다 (${when.toLocaleString('ko-KR')}). 성능순으로 보여 드립니다. 각 열의 뜻은 목록 아래 설명을 참고하십시오.`:'해당하는 모델이 없습니다.';
+  drawList();showList(rows.length>0);
+  lList.onclick=ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;const e=rows[+b.dataset.i];const gb=Math.round(+document.getElementById('lg-'+b.dataset.i).value);
+   if(!(gb>0)){lMsg.textContent='추가하려면 용량(GB)을 입력하십시오.';return}
+   const g=G.find(x=>x.k===e.k),id='c-'+e.path;
+   const ex=g.o.find(o=>o[0]===id);if(ex)ex[3]=gb;else g.o.push([id,e.path,'불러온 모델',gb,1]);
+   custom=custom.filter(c=>c.id!==id).concat([{k:e.k,id,name:e.path,gb,license:e.license||undefined}]);
+   try{localStorage.setItem('mem-custom',JSON.stringify(custom))}catch(x){}
+   sel[e.k]=id;renderPick();render();lReset.hidden=false;b.textContent='추가됨';
+   if(mcp&&!e.license)mcp.callTool(srv,'hf_fs',{operations:[{cmd:'cat',args:['hf://models/'+e.path+'/README.md','--max-bytes','3000']}]}).then(rr=>{
+    let p=rr.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(x){}}
+    const txt=String(p&&p.results&&p.results[0]&&p.results[0].result&&p.results[0].result.content||'');
+    const fm=txt.startsWith('---')?txt.split('---')[1]||'':'';
+    const m=fm.match(/^license_name:\s*(.+)$/m)||fm.match(/^license:\s*(.+)$/m);
+    const c=custom.find(x=>x.id===id);if(c){c.license=m?m[1].trim().replace(/^["']|["']$/g,''):'모델 카드에 표기 없음';try{localStorage.setItem('mem-custom',JSON.stringify(custom))}catch(x){}renderExtras()}
+   }).catch(()=>{});lMsg.textContent=`${e.path}을(를) ${GN[e.k]} 선택지에 추가했습니다.`};
+ }catch(e){lMsg.textContent=errText(e)}
+ lBtn.disabled=false;
+});
+lReset.addEventListener('click',()=>{for(const g of G)g.o=g.o.filter(o=>!String(o[0]).startsWith('c-'));custom=[];try{localStorage.removeItem('mem-custom')}catch(e){}
+ for(const g of G)if(!g.o.some(o=>o[0]===sel[g.k]))sel[g.k]=g.o[0][0];renderPick();render();lReset.hidden=true;lMsg.textContent='추가한 모델을 지웠습니다.'});
+
+const pins=document.getElementById('pins');let ph='';
+for(let i=0;i<40;i++){ph+=`<rect x="${-420+i*21}" y="-296" width="10" height="12"/><rect x="${-420+i*21}" y="284" width="10" height="12"/>`}
+pins.innerHTML=ph;
+
+const S={think:[1.0,0.95,20,0.0,0],fast:[0.7,0.8,20,0.0,1.5]};
+const bT=document.getElementById('mT'),bF=document.getElementById('mF');
+function samp(k){document.getElementById('samp').innerHTML=S[k].map(v=>`<td class="r" style="text-align:left">${v}</td>`).join('');bT.setAttribute('aria-pressed',k==='think');bF.setAttribute('aria-pressed',k==='fast')}
+bT.addEventListener('click',()=>samp('think'));bF.addEventListener('click',()=>samp('fast'));samp('think');
+
+const A=[
+ ['hermes','범용 개인 에이전트','장기 작업, 스킬 축적',`unsloth start hermes --persist \\\n  --model @@M@@ \\\n  --context-length @@C@@ \\\n  --reasoning-effort medium`,'본 가이드라인의 기본 구성입니다. 경험에서 스킬을 만들어 쌓는 장기 실행형 에이전트입니다. --persist를 붙이면 세션이 남고, 다음에는 --continue로 이어서 쓸 수 있습니다.'],
+ ['openclaw','메신저 에이전트','Slack, Telegram에서 대화',`unsloth start openclaw \\\n  --model @@M@@`,'맥에서 실행되면서 메신저로 답하는 에이전트입니다. 외부에서 접근하는 만큼 연결할 도구를 신중하게 고르십시오.'],
+ ['claude','코딩: Claude Code','저장소 작업, 리팩터링',`unsloth start claude \\\n  --model @@M@@ \\\n  --context-length @@C@@`,'Anthropic 호환 API로 연결됩니다. 시스템 프롬프트가 약 33K 토큰으로 커서 첫 응답이 느릴 수 있습니다.'],
+ ['dsh','코딩: DeepSeek Harness','플러그인형, 확장 용이',`unsloth start dsh \\\n  --model @@M@@`,'2026년 8월에 공개된 MIT 라이선스 하네스로, 아직 개발자 프리뷰 단계입니다. 직접 설정하면 기본 공급자가 DeepSeek 공식 API이므로, unsloth start로 실행하는 편이 안전합니다.'],
+ ['opencode','코딩: OpenCode','가벼운 터미널 에이전트',`unsloth start opencode \\\n  --model @@M@@`,'시스템 프롬프트가 약 7K 토큰으로 작아 로컬 모델에서도 반응이 빠릅니다. Codex는 codex, VS Code는 vscode로 같은 방식으로 실행합니다.']
+];
+const box=document.getElementById('agents');
+box.innerHTML=A.map(a=>`<button id="ag-${a[0]}" data-k="${a[0]}">${a[1]}<span>${a[2]}</span></button>`).join('');
+let curAg='hermes';
+function agent(k){curAg=k;const a=A.find(x=>x[0]===k);document.getElementById('agCmd').textContent=a[3].replace(/@@M@@/g,repoOf()).replace(/@@C@@/g,CTX[sel.ctx]||131072);document.getElementById('agNote').textContent=a[4];for(const b of box.children)b.setAttribute('aria-pressed',b.dataset.k===k)}
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)agent(b.dataset.k)});
+agent('hermes');
+onSel=()=>{agent(curAg)};
+
+for(const c of document.querySelectorAll('.code')){const b=document.createElement('button');b.className='cp';b.type='button';b.textContent='COPY';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(c.querySelector('code').textContent);b.textContent='복사됨'}catch(e){b.textContent='직접 선택'}setTimeout(()=>b.textContent='COPY',1600)});c.appendChild(b)}
+}
+</script>
+</body>
+</html>
