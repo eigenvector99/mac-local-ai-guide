@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>맥 로컬 AI 에이전트 가이드</title>
-<meta name="claude:search" content="Apple Silicon 128GB 맥에서 Unsloth Desktop으로 로컬 LLM, 이미지·영상 생성, 범용 에이전트를 구축하는 인터랙티브 가이드입니다. 메모리 예산 계산기로 모델 조합을 고르고, Hugging Face에서 새 모델 목록을 불러와 추가하고, 단계별 설치 명령을 복사하고, 용도별 에이전트 실행 명령을 고릅니다. 어두운 바탕에 흰 글자, 붉은 강조색, 직각 모서리를 쓴 설치 매뉴얼입니다.">
+<meta name="claude:search" content="Apple Silicon 맥(M1~M5, 통합 메모리 8~512GB)에서 Unsloth Desktop으로 로컬 LLM, 이미지·영상 생성, 범용 에이전트를 구축하는 인터랙티브 가이드입니다. 칩과 통합 메모리 용량을 고른 뒤 메모리 예산 계산기로 모델 조합을 고르고, Hugging Face에서 새 모델 목록을 불러와 추가하고, 단계별 설치 명령을 복사하고, 용도별 에이전트 실행 명령을 고릅니다. 어두운 바탕에 흰 글자, 붉은 강조색, 직각 모서리를 쓴 설치 매뉴얼입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,6 +54,13 @@ p{margin:0 0 var(--s3);max-width:70ch}
 .seg b{font:700 18px/1.1 var(--ff)}
 .ticks{display:flex;justify-content:space-between;font:400 12px/1.4 var(--ff);color:var(--muted);margin-top:var(--s1)}
 #advice{margin-top:var(--s3);color:#c8c8c8}
+#advice code{color:var(--ink);overflow-wrap:anywhere}
+.dev{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:var(--s3) var(--s4);align-items:end;margin-bottom:var(--s5);padding:var(--s4);background:var(--card)}
+.dev select{width:100%;height:48px;background:var(--canvas);color:var(--ink);border:1px solid #666;border-radius:0;padding:0 var(--s3);font:500 16px var(--ff)}
+.dev .ro b{display:block;color:var(--ink);font:500 22px/48px var(--ff);font-variant-numeric:tabular-nums;white-space:nowrap}
+#devNote{margin:calc(-1 * var(--s4)) 0 var(--s5);font-size:14px;color:#c8c8c8}
+.o.x{opacity:.45}
+@media(max-width:768px){.dev{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .live{margin-top:var(--s5);border-top:1px solid var(--line);padding-top:var(--s4)}
 .live .bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
 #liveMsg{color:#c8c8c8;font-size:14px;margin:0}
@@ -68,7 +75,7 @@ p{margin:0 0 var(--s3);max-width:70ch}
 .lr.hd{border-top:0;padding-bottom:var(--s1)}
 .lr .aa{color:var(--ink);font-weight:500}
 .rank{display:grid;gap:0}
-.rk{display:grid;grid-template-columns:32px minmax(0,1.6fr) minmax(0,2fr) 120px;gap:var(--s3);align-items:center;padding:10px 0;border-bottom:1px solid var(--line-l);color:#4a4a4a;font-size:14px}
+.rk{display:grid;grid-template-columns:32px minmax(0,1.6fr) minmax(0,2fr) 88px 120px;gap:var(--s3);align-items:center;padding:10px 0;border-bottom:1px solid var(--line-l);color:#4a4a4a;font-size:14px}
 .rk.hd{border-bottom:1px solid var(--on-l);color:var(--on-l);font:600 11px/1.4 var(--ff);letter-spacing:1.1px}
 .rk b{color:var(--on-l);font-weight:500}
 .rk .trk{display:flex;align-items:center;gap:var(--s2)}
@@ -76,7 +83,7 @@ p{margin:0 0 var(--s3);max-width:70ch}
 .rk .fill.no{background:#bdbdbd}
 .rk .v{color:var(--on-l);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ok2{color:#03904a;font-weight:600}.no2{color:#8f8f8f}
-@media(max-width:640px){.rk{grid-template-columns:24px minmax(0,1fr) 64px}.rk .trk .fill{display:none}.rk .fit{grid-column:2/4;font-size:12px}}
+@media(max-width:640px){.rk .gbc{display:none}.rk{grid-template-columns:24px minmax(0,1fr) 64px}.rk .trk .fill{display:none}.rk .fit{grid-column:2/4;font-size:12px}}
 .lr.hd span{color:var(--muted);font:600 11px/1.4 var(--ff);letter-spacing:1.1px}
 .tier{color:var(--ink);font:500 16px/1.4 var(--ff);padding:var(--s4) 0 var(--s2);border-top:1px solid #666}
 .tier small{color:var(--body);font-size:13px;font-weight:400;margin-left:var(--s2)}
@@ -183,20 +190,27 @@ footer{border-top:1px solid var(--line);padding-block:var(--s7) var(--s6);font-s
  </g>
 </svg>
 <div class="cap"><div class="wrap">
- <span class="lbl" style="color:#c8c8c8">Apple Silicon · 통합 메모리 128GB · 2026년 12월 기준</span>
+ <span class="lbl" style="color:#c8c8c8" id="heroSpec">Apple Silicon · M5 Max · 통합 메모리 128GB · 2026년 12월 기준</span>
  <h1>Apple Silicon 맥에서 로컬 AI 구축</h1>
- <p>Unsloth Desktop을 기반으로 LLM, 이미지·영상 생성, 에이전트를 설치하고 연결하는 방법을 안내합니다. M5 Max 40코어 GPU 구성을 기준으로 합니다.</p>
+ <p>Unsloth Desktop을 기반으로 LLM, 이미지·영상 생성, 에이전트를 설치하고 연결하는 방법을 안내합니다. 기본값은 M5 Max 40코어 GPU, 통합 메모리 128GB 구성이며, 메모리 분할에서 칩과 메모리 용량을 바꿀 수 있습니다.</p>
  <div class="ctas"><a class="btn pri" href="#install">설치 시작</a><a class="btn" href="#plan">메모리 분할</a></div>
 </div></div>
 </section>
 
 <section class="band" id="plan"><div class="wrap">
  <span class="lbl">01 · 메모리 분할</span>
- <h2>128GB 메모리 분할</h2>
- <p class="lead">LLM, 컨텍스트, 이미지, 영상 모델을 고르면 예상 메모리 사용량이 표시됩니다. 수치는 공식 문서와 커뮤니티 자료를 기준으로 하며, <span class="pill">추정</span> 표시는 아직 실측하지 않은 값입니다.</p>
- <div class="spec"><div><span class="lbl">사용량</span><span class="v" id="tot">0</span><small class="v" style="font-size:22px">/ 128 GB</small></div><div><span class="lbl">남은 용량</span><span class="v" id="free">0</span></div></div>
+ <h2><span id="memH">128</span>GB 메모리 분할</h2>
+ <p class="lead">칩과 통합 메모리 용량을 먼저 고르십시오. 고른 구성에 맞춰 권장 조합이 바뀝니다. LLM, 컨텍스트, 이미지, 영상 모델을 고르면 예상 메모리 사용량이 표시됩니다. 수치는 공식 문서와 커뮤니티 자료를 기준으로 하며, <span class="pill">추정</span> 표시는 아직 실측하지 않은 값입니다.</p>
+ <div class="dev">
+  <label><span class="lbl">칩</span><select id="chip" aria-label="칩"></select></label>
+  <label><span class="lbl">통합 메모리</span><select id="memSel" aria-label="통합 메모리"></select></label>
+  <div class="ro"><span class="lbl">메모리 대역폭</span><b id="bw">-</b></div>
+  <div class="ro"><span class="lbl">GPU 기본 사용 한도 <i class="pill" style="font-style:normal">추정</i></span><b id="gpuLim">-</b></div>
+ </div>
+ <p id="devNote">대역폭이 높을수록 토큰 생성 속도가 빠릅니다. 같은 칩이라도 메모리 용량에 따라 GPU 코어 수와 대역폭이 다를 수 있습니다.</p>
+ <div class="spec"><div><span class="lbl">사용량</span><span class="v" id="tot">0</span><small class="v" style="font-size:22px">/ <span id="memT">128</span> GB</small></div><div><span class="lbl">남은 용량</span><span class="v" id="free">0</span></div></div>
  <div class="meter" id="meter" role="img" aria-label="메모리 사용 막대"></div>
- <div class="ticks"><span>0</span><span>32</span><span>64</span><span>96</span><span>128 GB</span></div>
+ <div class="ticks" id="ticks"><span>0</span><span>32</span><span>64</span><span>96</span><span>128 GB</span></div>
  <p id="advice"></p>
  <div class="grid4" id="pick"></div>
  <div class="live">
@@ -229,7 +243,7 @@ footer{border-top:1px solid var(--line);padding-block:var(--s7) var(--s6);font-s
 <section class="band light" id="rank"><div class="wrap">
  <span class="lbl">오픈 모델 성능</span>
  <h2>오픈 웨이트 모델 성능 순위</h2>
- <p>Artificial Analysis Intelligence Index 기준이며, 2026년 12월 10일에 조회한 스냅숏입니다. 128GB 적합 여부는 4bit 양자화 기준 추정입니다. 최신 점수는 <a href="https://artificialanalysis.ai/leaderboards/models" style="color:var(--on-l)">Artificial Analysis 리더보드</a>에서 확인하십시오.</p>
+ <p>Artificial Analysis Intelligence Index 기준이며, 2026년 12월 10일에 조회한 스냅숏입니다. <span id="rankMem">128</span>GB 적합 여부는 Unsloth 4bit(UD-Q4_K_XL) 파일 크기로 판단했고, 파일이 없는 모델은 파라미터 수로 추정했습니다. 최신 점수는 <a href="https://artificialanalysis.ai/leaderboards/models" style="color:var(--on-l)">Artificial Analysis 리더보드</a>에서 확인하십시오.</p>
  <div class="rank" id="rankList"></div>
 </div></section>
 
@@ -253,13 +267,15 @@ unsloth studio      # 브라우저에서 http://localhost:8888</code></pre></div
  <div>
   <span class="lbl">03 · 모델</span>
   <h2>주력 모델: Qwen4-35B-A3B</h2>
-  <p>2026년 12월 3일에 공개된 모델로, Apache 2.0 라이선스와 1M 토큰 컨텍스트, 이미지 입력을 지원합니다. 활성 파라미터가 3B여서 빠르고, 8bit로 올려도 이미지·영상 모델이 쓸 공간이 남습니다.</p>
+  <p>2026년 12월 3일에 공개된 모델로, Apache 2.0 라이선스와 1M 토큰 컨텍스트, 이미지 입력을 지원합니다. 활성 파라미터가 3B여서 빠릅니다.</p>
   <div class="scroll"><table class="stk"><thead><tr><th>버전</th><th>용량</th><th>특징</th></tr></thead><tbody id="modelRows">
-   <tr><td data-l="버전"><b>GGUF UD-Q8_K_XL</b> 권장</td><td class="r" data-l="용량">~41 GB</td><td data-l="특징">비전 지원, MTP 내장으로 디코딩 약 1.3배</td></tr>
-   <tr><td data-l="버전"><b>GGUF 6bit 계열</b></td><td class="r" data-l="용량">~30 GB</td><td data-l="특징">이미지·영상에 메모리를 더 남길 때</td></tr>
-   <tr><td data-l="버전"><b>MLX 4bit</b></td><td class="r" data-l="용량">34 GB</td><td data-l="특징">텍스트 전용, MTP 없음</td></tr>
+   <tr><td data-l="버전"><b>GGUF UD-Q8_K_XL</b> 권장</td><td class="r" data-l="용량">~63 GB</td><td data-l="특징">비전 지원, MTP 내장으로 디코딩 약 1.3배. 96GB 이상</td></tr>
+   <tr><td data-l="버전"><b>GGUF UD-Q6_K</b></td><td class="r" data-l="용량">~52 GB</td><td data-l="특징">이미지·영상에 메모리를 더 남길 때</td></tr>
+   <tr><td data-l="버전"><b>GGUF UD-Q4_K_XL</b></td><td class="r" data-l="용량">~37 GB</td><td data-l="특징">64GB 구성용</td></tr>
+   <tr><td data-l="버전"><b>MLX 4bit</b></td><td class="r" data-l="용량">~35 GB</td><td data-l="특징">MLX 형식. 저장소에 비전·MTP 파일이 함께 있습니다</td></tr>
    <tr><td data-l="버전"><b>gpt-oss-120b MXFP4</b></td><td class="r" data-l="용량">~65 GB</td><td data-l="특징">도구 호출 안정성을 우선할 때의 대안</td></tr>
   </tbody></table></div>
+  <p style="margin-top:16px">GGUF 버전은 모두 두 파일로 나뉘며, 두 번째 파일(12~22GB)은 레이어별 n-gram 임베딩 표입니다. 이 표도 통합 메모리에 올라가므로 위 용량에 포함했습니다. 비전 파일(약 0.9GB)도 포함한 값입니다.</p>
  </div>
  <div>
   <span class="lbl">필수 설정</span>
@@ -382,7 +398,7 @@ export UNSLOTH_API_KEY=sk-unsloth-...
    <li>신뢰할 수 있는 MCP 서버만 연결하십시오.</li>
    <li>웹 검색과 MCP를 함께 쓰면 웹 페이지에 숨은 지시가 도구 호출을 일으킬 수 있습니다. 파일 삭제나 전송 같은 민감한 도구는 사람의 확인을 거치도록 두십시오.</li>
    <li><code>--yolo</code>(확인 없이 실행)는 기본으로 쓰지 마십시오.</li>
-   <li>128GB로는 1조 파라미터급 상용 최상위 모델(Kimi, GLM-5.3, DeepSeek)을 올릴 수 없습니다. 그 수준이 필요하면 512GB M5 Ultra나 여러 대를 묶은 구성이 필요합니다.</li>
+   <li>1조 파라미터급 상용 최상위 모델(Kimi, Mistral Large 4, DeepSeek V4 Pro)은 4bit 파일만 600GB를 넘으므로 512GB 구성에도 올릴 수 없습니다. 그 아래 단계인 DeepSeek V4.1 Flash는 512GB에서 2bit로, GLM-5.3-Flash는 256GB에서 4bit로 올릴 수 있습니다.</li>
   </ul>
  </div>
 </div></section>
@@ -407,30 +423,54 @@ export UNSLOTH_API_KEY=sk-unsloth-...
 <script>
 {
 const G=[
- {k:'llm',t:'LLM',c:'#ffffff',f:'#181818',o:[['q8','Qwen4-35B-A3B Q8','권장 · 비전 · MTP',41,0],['q6','Qwen4-35B-A3B Q6','여유형',30,0],['mlx','Qwen4-35B-A3B MLX 4bit','텍스트 전용',34,0],['oss','gpt-oss-120b','도구 호출 안정성',65,0]]},
+ {k:'llm',t:'LLM',c:'#ffffff',f:'#181818',o:[['e4b','Gemma 4 E4B Q4','16~24GB용 · 비전',6,0],['g26','Gemma 4 26B-A4B Q4','32~48GB용 · 비전',18,0],['q4','Qwen4-35B-A3B Q4','64GB용 · 비전 · MTP',37,0],['q6','Qwen4-35B-A3B Q6','96GB용 · 여유형',52,0],['q8','Qwen4-35B-A3B Q8','128GB 권장 · 비전 · MTP',63,0],['mlx','Qwen4-35B-A3B MLX 4bit','MLX 형식',35,0],['oss','gpt-oss-120b','도구 호출 안정성',65,0],['q38','Qwen3.8-Flash-Next Q4','192~256GB용 · AA 28',112,0],['glm','GLM-5.3-Flash Q4','256GB 이상 · AA 28',201,0],['ds','DeepSeek V4.1 Flash Q2','512GB용 · AA 32',336,0]]},
  {k:'ctx',t:'컨텍스트(KV 캐시)',c:'#c8c8c8',f:'#181818',o:[['c32','32K','짧은 작업',2,1],['c64','64K','일반 에이전트',4,1],['c128','128K','긴 문서·장기 작업',8,1]]},
  {k:'img',t:'이미지',c:'#969696',f:'#181818',o:[['none','없음','필요할 때만 올림',0,0],['flux','FLUX.2 Klein 4B','빠름 · 편집',11,0],['zimg','Z-Image Turbo','적은 메모리',6,0]]},
  {k:'vid',t:'영상',c:'#5a5a5a',f:'#ffffff',o:[['none','없음','필요할 때만 올림',0,0],['wan5','Wan 2.2 TI2V-5B','가벼운 영상',24,1],['wan14','Wan 2.2 A14B FP8','고품질 영상',30,1]]}
 ];
 const SYS={t:'macOS·앱',c:'#303030',f:'#ffffff',v:16};
+const CHIPS=[
+ ['M5 세대',[['m5','M5',[16,24,32],{d:153}],['m5p','M5 Pro',[24,48,64],{d:307}],['m5m','M5 Max',[36,48,64,128],{36:460,d:614}],['m5u','M5 Ultra',[96,256,512],{d:1229}]]],
+ ['M4 세대',[['m4','M4',[16,24,32],{d:120}],['m4p','M4 Pro',[24,48,64],{d:273}],['m4m','M4 Max',[36,48,64,128],{36:410,d:546}]]],
+ ['M3 세대',[['m3','M3',[8,16,24],{d:100}],['m3p','M3 Pro',[18,36],{d:150}],['m3m','M3 Max',[36,48,64,96,128],{36:300,96:300,d:400}],['m3u','M3 Ultra',[96,256,512],{d:819}]]],
+ ['M2 세대',[['m2','M2',[8,16,24],{d:100}],['m2p','M2 Pro',[16,32],{d:200}],['m2m','M2 Max',[32,64,96],{d:400}],['m2u','M2 Ultra',[64,128,192],{d:800}]]],
+ ['M1 세대',[['m1','M1',[8,16],{d:68}],['m1p','M1 Pro',[16,32],{d:200}],['m1m','M1 Max',[32,64],{d:400}],['m1u','M1 Ultra',[64,128],{d:800}]]]
+];
+const CHIP={};for(const g of CHIPS)for(const c of g[1])CHIP[c[0]]={id:c[0],name:c[1],mems:c[2],bw:c[3]};
+let dev={chip:'m5m',mem:128};
+try{const d=JSON.parse(localStorage.getItem('mem-dev')||'null');if(d&&CHIP[d.chip]&&CHIP[d.chip].mems.includes(d.mem))dev=d}catch(e){}
+const sysOf=m=>m<=8?4:m<=16?6:m<=36?8:m<=64?12:16;
+const REC=[[8,'e4b','c32','none','none'],[16,'e4b','c32','none','none'],[24,'e4b','c32','zimg','none'],[36,'g26','c64','none','none'],[48,'g26','c64','zimg','none'],[64,'q4','c64','zimg','none'],[96,'q6','c128','flux','none'],[128,'q8','c128','flux','wan5'],[192,'q38','c128','flux','wan5'],[256,'q38','c128','flux','wan14'],[512,'ds','c128','flux','wan14']];
+function recOf(m){const r=REC.find(x=>m<=x[0])||REC[REC.length-1];return {llm:r[1],ctx:r[2],img:r[3],vid:r[4]}}
 let sel={llm:'q8',ctx:'c128',img:'flux',vid:'wan5'};
 try{const s=JSON.parse(localStorage.getItem('mem-sel')||'null');if(s)sel={...sel,...s}}catch(e){}
 let custom=[];
 try{custom=JSON.parse(localStorage.getItem('mem-custom')||'[]')||[]}catch(e){}
 for(const c of custom){const g=G.find(x=>x.k===c.k);if(g&&!g.o.some(o=>o[0]===c.id))g.o.push([c.id,c.name,'불러온 모델',c.gb,1])}
 const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+const AA=[
+ ['Kimi K3.1 Pro',47,/kimi-k3\.1/i,600,1],['DeepSeek V4.1 Flash',32,/deepseek-v4\.1-flash/i,501,0],['MiniMax-M3.1-Flash',29,/minimax-m3\.1-flash/i,250,0],['Qwen3.8-Flash-Next',28,/qwen3\.8-flash-next/i,112,0],
+ ['GLM-5.3-Flash',28,/glm-5\.3-flash/i,201,0],['Mistral Large 4',26,/mistral-large-4/i,603,0],['Muse Spark Open',25,/muse-spark-open/i,506,0],['Qwen4-35B-A3B',25,/qwen4-35b-a3b/i,37,0],
+ ['DeepSeek V4 Pro',23,/deepseek-v4-pro/i,850,0],['Inkling 2 Mini',20,/inkling-2-mini/i,18,0],['Nemotron 3.5 Super VL',14,/nemotron-3\.5-super/i,72,1],['Nemotron 3 Ultra 550B',12,/nemotron-3-ultra/i,330,1],
+ ['MiniCPM5-15B-A2.5B',11,/minicpm5-15b/i,9,1],['Gemma 4 E4B',5,/gemma-4-e4b/i,5,0],['Gemma 4 31B',4,/gemma-4-31b/i,19,0],['Gemma 4 26B-A4B',4,/gemma-4-26b/i,17,0],
+ ['Mistral Small 4',4,/mistral-small-4/i,71,1],['gpt-oss-120b',4,/gpt-oss-120b/i,65,0],['Nemotron 3 Nano 4B',2,/nemotron-3-nano-4b/i,3,1]
+].sort((a,b)=>b[1]-a[1]);
+const FIT=['맞지 않음','적합','빠듯함'];
+function aaOf(path){const h=AA.find(a=>a[2].test(String(path)));return h?h[1]:null}
+function fitOf(gb){const cap=dev.mem-sysOf(dev.mem);return gb<=cap*.75?1:gb<=cap?2:0}
+function drawRank(){const mx=AA[0][1];document.getElementById('rankMem').textContent=dev.mem;document.getElementById('rankList').innerHTML=`<div class="rk hd"><span>순위</span><span>모델</span><span>AA 지수</span><span class="gbc">4bit 용량</span><span class="fit">${dev.mem}GB 적합</span></div>`+AA.map((a,i)=>{const f=fitOf(a[3]);return `<div class="rk"><span class="v">${i+1}</span><b>${esc(a[0])}</b><span class="trk"><i class="fill${f===0?' no':''}" style="width:${Math.round(a[1]/mx*100)}%"></i><span class="v">${a[1]}</span></span><span class="gbc">${a[4]?'약 ':''}${a[3]} GB</span><span class="fit ${f===1?'ok2':f===0?'no2':''}">${FIT[f]}</span></div>`}).join('')}
 const pick=document.getElementById('pick');
-function renderPick(){pick.innerHTML=G.map(g=>`<fieldset><legend><i class="sw" style="background:${g.c}"></i>${g.t}</legend>${g.o.map(o=>`<label class="o"><input type="radio" name="${g.k}" id="${g.k}-${esc(o[0])}" value="${esc(o[0])}"><span class="t">${esc(o[1])}${o[4]?' <i class="pill" style="font-style:normal">추정</i>':''}<span>${o[2]}</span></span><span class="gb">${o[3]?o[3]+' GB':'0'}</span></label>`).join('')}</fieldset>`).join('')}
+function renderPick(){const cap=dev.mem-sysOf(dev.mem);pick.innerHTML=G.map(g=>`<fieldset><legend><i class="sw" style="background:${g.c}"></i>${g.t}</legend>${g.o.map(o=>{const x=o[3]>cap;return `<label class="o${x?' x':''}"><input type="radio" name="${g.k}" id="${g.k}-${esc(o[0])}" value="${esc(o[0])}"${x?' disabled':''}><span class="t">${esc(o[1])}${o[4]?' <i class="pill" style="font-style:normal">추정</i>':''}<span>${x?'이 구성에서는 올릴 수 없음':o[2]}</span></span><span class="gb">${o[3]?o[3]+' GB':'0'}</span></label>`}).join('')}</fieldset>`).join('')}
 renderPick();
 const get=k=>{const g=G.find(x=>x.k===k);return g.o.find(o=>o[0]===sel[k])||g.o[0]};
-const REPO={q8:'unsloth/Qwen4-35B-A3B-GGUF',q6:'unsloth/Qwen4-35B-A3B-GGUF',mlx:'unsloth/Qwen4-35B-A3B-MLX-4bit',oss:'unsloth/gpt-oss-120b-GGUF'};
+const REPO={q8:'unsloth/Qwen4-35B-A3B-GGUF',q6:'unsloth/Qwen4-35B-A3B-GGUF',q4:'unsloth/Qwen4-35B-A3B-GGUF',mlx:'unsloth/Qwen4-35B-A3B-MLX-4bit',oss:'unsloth/gpt-oss-120b-GGUF',e4b:'unsloth/gemma-4-E4B-it-GGUF',g26:'unsloth/gemma-4-26B-A4B-it-GGUF',q38:'unsloth/Qwen3.8-Flash-Next-GGUF',glm:'unsloth/GLM-5.3-Flash-GGUF',ds:'unsloth/DeepSeek-V4.1-Flash-1017-GGUF'};
 const CTX={c32:32768,c64:65536,c128:131072};
 function repoOf(){const id=String(sel.llm);return id.startsWith('c-')?id.slice(2):(REPO[id]||REPO.q8)}
 let onSel=()=>{};
 const LBASE={llm:'Qwen4-35B-A3B 8bit'};
 function renderExtras(){
  const l=get('llm'),im=get('img'),vd=get('vid');
- document.getElementById('bLLM').textContent=String(l[0]).startsWith('c-')?l[1]:l[1].replace(' Q8',' 8bit').replace(' Q6',' 6bit');
+ document.getElementById('bLLM').textContent=String(l[0]).startsWith('c-')?l[1]:l[1].replace(' Q8',' 8bit').replace(' Q6',' 6bit').replace(' Q4',' 4bit').replace(' Q2',' 2bit');
  const media=[im,vd].map(o=>o[0]==='none'?'요청 시 로드':o[1]).join(' · ');
  document.getElementById('bMedia').textContent=media;
  for(const id of ['modelRows','licRows'])for(const tr of [...document.getElementById(id).querySelectorAll('tr.cx')])tr.remove();
@@ -443,20 +483,37 @@ function renderExtras(){
 }
 function render(){
  for(const g of G){const el=document.getElementById(g.k+'-'+sel[g.k]);if(el)el.checked=true}
+ const M=dev.mem;SYS.v=sysOf(M);
  const parts=G.map(g=>({t:g.t,v:get(g.k)[3],c:g.c,f:g.f})).concat([SYS]).filter(p=>p.v>0);
- const tot=parts.reduce((a,p)=>a+p.v,0),scale=Math.max(128,tot),free=128-tot;
+ const tot=parts.reduce((a,p)=>a+p.v,0),scale=Math.max(M,tot),free=M-tot,lim=Math.round(M*(M>36?.75:.67)),gpu=tot-SYS.v;
  const m=document.getElementById('meter');
  m.innerHTML=parts.map(p=>`<div class="seg" style="flex:0 0 ${p.v/scale*100}%;background:${p.c};color:${p.f}"><b>${p.v}</b><span>${p.t}</span></div>`).join('');
  m.style.borderColor=free<0?'#da291c':'';
  document.getElementById('tot').textContent=tot;
  const fe=document.getElementById('free');fe.textContent=free<0?'−'+(-free):free;fe.className='v'+(free<0?' over':'');
  const ad=document.getElementById('advice');
- if(free<0)ad.textContent=`${-free}GB가 초과됩니다. 이 조합은 동시에 올릴 수 없습니다. 영상 모델을 "없음"으로 두고 Switch by request로 필요할 때만 올리거나, LLM을 Q6로 낮추십시오.`;
- else if(free<12)ad.textContent='올라가기는 하지만 여유가 적습니다. 브라우저나 다른 앱이 메모리를 더 쓰면 스왑이 생겨 느려질 수 있으므로, 영상 모델은 요청할 때만 올리기를 권장합니다.';
+ if(free<0)ad.textContent=`${-free}GB가 초과됩니다. 이 조합은 동시에 올릴 수 없습니다. 영상 모델을 "없음"으로 두고 Switch by request로 필요할 때만 올리거나, LLM을 더 작은 버전으로 바꾸십시오.`;
+ else if(free<Math.max(4,Math.round(M*.08)))ad.textContent='올라가기는 하지만 여유가 적습니다. 브라우저나 다른 앱이 메모리를 더 쓰면 스왑이 생겨 느려질 수 있으므로, 영상 모델은 요청할 때만 올리기를 권장합니다.';
  else ad.textContent='';
+ if(free>=0&&gpu>lim)ad.insertAdjacentHTML('beforeend',`${ad.textContent?' ':''}모델이 쓰는 메모리(${gpu}GB)가 macOS의 GPU 기본 사용 한도(약 ${lim}GB)를 넘습니다. 터미널에서 <code>sudo sysctl iogpu.wired_limit_mb=${(M-SYS.v)*1024}</code>를 실행하면 한도를 늘릴 수 있으며, 재시동하면 원래 값으로 돌아갑니다.`);
+ document.getElementById('memT').textContent=M;document.getElementById('memH').textContent=M;
+ document.getElementById('ticks').innerHTML=[0,.25,.5,.75,1].map((f,i)=>`<span>${Math.round(M*f)}${i===4?' GB':''}</span>`).join('');
+ drawRank();
  try{localStorage.setItem('mem-sel',JSON.stringify(sel))}catch(e){}
  renderExtras();onSel();
 }
+const chipSel=document.getElementById('chip'),memSel=document.getElementById('memSel');
+chipSel.innerHTML=CHIPS.map(g=>`<optgroup label="${g[0]}">${g[1].map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</optgroup>`).join('');
+function devUI(){const c=CHIP[dev.chip];chipSel.value=dev.chip;memSel.innerHTML=c.mems.map(m=>`<option value="${m}">${m}GB</option>`).join('');memSel.value=String(dev.mem);
+ document.getElementById('bw').textContent=(c.bw[dev.mem]||c.bw.d)+' GB/s';
+ document.getElementById('gpuLim').textContent='약 '+Math.round(dev.mem*(dev.mem>36?.75:.67))+' GB';
+ document.getElementById('heroSpec').textContent=`Apple Silicon · ${c.name} · 통합 메모리 ${dev.mem}GB · 2026년 12월 기준`;
+ try{localStorage.setItem('mem-dev',JSON.stringify(dev))}catch(e){}}
+function setDev(chip,mem){const c=CHIP[chip];if(!c.mems.includes(mem))mem=c.mems.find(m=>m>=mem)||c.mems[c.mems.length-1];dev={chip,mem};sel={...sel,...recOf(mem)};devUI();renderPick();render();
+ document.getElementById('devNote').textContent=`${c.name} ${mem}GB 구성에 맞춰 권장 조합으로 바꿨습니다. 대역폭이 높을수록 토큰 생성 속도가 빠르며, 같은 칩이라도 메모리 용량에 따라 GPU 코어 수와 대역폭이 다를 수 있습니다.`}
+chipSel.addEventListener('change',()=>setDev(chipSel.value,dev.mem));
+memSel.addEventListener('change',()=>setDev(dev.chip,+memSel.value));
+devUI();
 pick.addEventListener('change',e=>{if(e.target.name){sel[e.target.name]=e.target.value;render()}});
 render();
 
@@ -465,16 +522,6 @@ const GN={llm:'LLM',img:'이미지',vid:'영상'};
 const lBtn=document.getElementById('liveBtn'),lMsg=document.getElementById('liveMsg'),lList=document.getElementById('liveList'),lReset=document.getElementById('liveReset');
 lReset.hidden=!custom.length;
 function params(id){const m=String(id).match(/(\d+(?:\.\d+)?)B(?:-A(\d+(?:\.\d+)?)B)?(?![a-z])/i);return m?{t:parseFloat(m[1]),a:m[2]?parseFloat(m[2]):null}:null}
-const AA=[
- ['Kimi K3.1 Pro',47,/kimi-k3\.1/i,0],['Qwen3.8-Flash-Next',28,/qwen3\.8-flash-next/i,2],['GLM-5.3-Flash',28,/glm-5\.3-flash/i,0],['MiniMax-M3.1-Flash',29,/minimax-m3\.1-flash/i,0],
- ['Mistral Large 4',26,/mistral-large-4/i,0],['Muse Spark Open',25,/muse-spark-open/i,0],['Qwen4-35B-A3B',25,/qwen4-35b-a3b/i,1],['DeepSeek V4.1 Flash',32,/deepseek-v4\.1-flash/i,0],
- ['DeepSeek V4 Pro',23,/deepseek-v4-pro/i,0],['Inkling 2 Mini',20,/inkling-2-mini/i,1],['Nemotron 3.5 Super VL',14,/nemotron-3\.5-super/i,3],['Nemotron 3 Ultra 550B',12,/nemotron-3-ultra/i,0],
- ['MiniCPM5-15B-A2.5B',11,/minicpm5-15b/i,1],['Gemma 4 E4B',5,/gemma-4-e4b/i,1],['Gemma 4 31B',4,/gemma-4-31b/i,1],['Gemma 4 26B-A4B',4,/gemma-4-26b/i,1],
- ['Mistral Small 4',4,/mistral-small-4/i,1],['gpt-oss-120b',4,/gpt-oss-120b/i,1],['Nemotron 3 Nano 4B',2,/nemotron-3-nano-4b/i,1]
-].sort((a,b)=>b[1]-a[1]);
-const FIT=['맞지 않음','적합','빠듯함 (추정)','확인 필요'];
-function aaOf(path){const h=AA.find(a=>a[2].test(String(path)));return h?h[1]:null}
-{const mx=AA[0][1];document.getElementById('rankList').innerHTML='<div class="rk hd"><span>순위</span><span>모델</span><span>AA 지수</span><span class="fit">128GB 적합</span></div>'+AA.map((a,i)=>`<div class="rk"><span class="v">${i+1}</span><b>${esc(a[0])}</b><span class="trk"><i class="fill${a[3]===0?' no':''}" style="width:${Math.round(a[1]/mx*100)}%"></i><span class="v">${a[1]}</span></span><span class="fit ${a[3]===1?'ok2':a[3]===0?'no2':''}">${FIT[a[3]]}</span></div>`).join('')}
 const TIERS=[['big','대형','100B 이상',p=>p&&p.t>=100],['mid','중형','20B~99B',p=>p&&p.t>=20&&p.t<100],['small','소형','20B 미만',p=>p&&p.t<20],['unk','규모 미상','이름에 파라미터 수 없음',p=>!p]];
 let rows=[],sortBy='aa';
 function rowHtml(e){const p=e.p,i=e.i;return `<div class="lr"><div><a href="https://huggingface.co/${esc(e.path)}" target="_blank" rel="noopener">${esc(e.path)}</a><small>${GN[e.k]} · ${esc(e.task)}</small></div><span class="meta aa">${e.aa==null?'-':e.aa}</span><span class="meta sz">${p?esc(p.t)+'B'+(p.a?' / '+esc(p.a)+'B':''):'-'}</span><span class="meta">${Number(e.likes||0).toLocaleString('ko-KR')}</span><span class="meta">${Number(e.downloads||0).toLocaleString('ko-KR')}</span><span class="meta">${esc(String(e.updated_at||'').slice(0,10))}</span><span class="add"><input type="number" min="1" max="200" id="lg-${i}" value="${guess(e.path)}" aria-label="예상 용량 GB" placeholder="GB"><button class="btn sm" type="button" data-i="${i}">추가</button></span></div>`}
