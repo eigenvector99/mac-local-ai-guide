@@ -190,7 +190,6 @@ footer{border-top:1px solid var(--line);padding-block:var(--s7) var(--s6);font-s
  </g>
 </svg>
 <div class="cap"><div class="wrap">
- <span class="lbl" style="color:#c8c8c8" id="heroSpec">Apple Silicon · M5 Max · 통합 메모리 128GB · 2026년 12월 기준</span>
  <h1>Apple Silicon 맥에서 로컬 AI 구축</h1>
  <p>Unsloth Desktop을 기반으로 LLM, 이미지·영상 생성, 에이전트를 설치하고 연결하는 방법을 안내합니다. 기본값은 M5 Max 40코어 GPU, 통합 메모리 128GB 구성이며, 메모리 분할에서 칩과 메모리 용량을 바꿀 수 있습니다.</p>
  <div class="ctas"><a class="btn pri" href="#install">설치 시작</a><a class="btn" href="#plan">메모리 분할</a></div>
@@ -507,7 +506,6 @@ chipSel.innerHTML=CHIPS.map(g=>`<optgroup label="${g[0]}">${g[1].map(c=>`<option
 function devUI(){const c=CHIP[dev.chip];chipSel.value=dev.chip;memSel.innerHTML=c.mems.map(m=>`<option value="${m}">${m}GB</option>`).join('');memSel.value=String(dev.mem);
  document.getElementById('bw').textContent=(c.bw[dev.mem]||c.bw.d)+' GB/s';
  document.getElementById('gpuLim').textContent='약 '+Math.round(dev.mem*(dev.mem>36?.75:.67))+' GB';
- document.getElementById('heroSpec').textContent=`Apple Silicon · ${c.name} · 통합 메모리 ${dev.mem}GB · 2026년 12월 기준`;
  try{localStorage.setItem('mem-dev',JSON.stringify(dev))}catch(e){}}
 function setDev(chip,mem){const c=CHIP[chip];if(!c.mems.includes(mem))mem=c.mems.find(m=>m>=mem)||c.mems[c.mems.length-1];dev={chip,mem};sel={...sel,...recOf(mem)};devUI();renderPick();render();
  document.getElementById('devNote').textContent=`${c.name} ${mem}GB 구성에 맞춰 권장 조합으로 바꿨습니다. 대역폭이 높을수록 토큰 생성 속도가 빠르며, 같은 칩이라도 메모리 용량에 따라 GPU 코어 수와 대역폭이 다를 수 있습니다.`}
