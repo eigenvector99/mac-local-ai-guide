@@ -151,7 +151,15 @@ summary{color:var(--ink);font-weight:500;cursor:pointer;min-height:32px}
 details p{margin:var(--s2) 0 0}
 .ui{margin:0 0 var(--s3);padding-left:1.4em;max-width:70ch}.ui li{margin:var(--s2) 0}
 .k{color:var(--ink);font-weight:500;white-space:nowrap}.light .k{color:var(--on-l)}
-details.adv{margin-top:var(--s3)}details.adv summary{font-size:14px}
+details.adv{margin-top:var(--s3)}
+.tour{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--s5);align-items:start;margin-top:var(--s6);border-top:1px solid var(--line);padding-top:var(--s5)}
+.shot{margin:0}.shot .frm{position:relative}.shot img{display:block;width:100%;height:auto}
+.shot .pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:9999px;background:var(--red);color:#fff;font:700 13px/28px var(--ff);text-align:center}
+.shot figcaption{margin-top:var(--s2);font-size:12px;color:var(--muted)}
+.tour ol{list-style:none;counter-reset:p;padding:0;margin:0}.tour li{counter-increment:p;display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.tour li:before{content:counter(p);width:28px;height:28px;border-radius:9999px;background:var(--red);color:#fff;font:700 13px/28px var(--ff);text-align:center}
+@media(max-width:900px){.tour{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.shot .pin{width:20px;height:20px;font-size:11px;line-height:20px}}details.adv summary{font-size:14px}
 .cta{text-align:center}
 .cta h2{margin-inline:auto;max-width:24ch}
 footer{border-top:1px solid var(--line);padding-block:var(--s7) var(--s6);font-size:13px}
@@ -270,7 +278,24 @@ brew upgrade --cask unsloth</code></pre></div></details></div></div>
   </ol></div></div>
   <div class="step"><div><h3>저장 공간을 확보합니다</h3><p>LLM에 40~70GB, 이미지 모델에 10~20GB, 영상 모델에 수십 GB가 필요합니다. 200GB 이상 비워 두기를 권장합니다 <span class="pill">추정</span>. 받은 모델은 <code>~/.cache/huggingface/hub/</code>에 저장됩니다.</p></div></div>
  </div>
-</div></section>
+
+ <div class="tour">
+  <figure class="shot"><div class="frm"><img src="img/app-overview.webp" width="1600" height="1000" alt="Unsloth Desktop 채팅 화면. 왼쪽에 New chat, Model hub, Library, Images, Train 메뉴가 있고, 가운데 입력창 아래에 도구 메뉴와 Qwen4-35B-A3B-GGUF 모델 선택이 보입니다." loading="lazy">
+   <span class="pin" style="left:3.6%;top:23.6%">1</span><span class="pin" style="left:3.6%;top:32.4%">2</span><span class="pin" style="left:30.5%;top:50.4%">3</span><span class="pin" style="left:72.5%;top:45%">4</span><span class="pin" style="left:81%;top:13%">5</span><span class="pin" style="left:93.6%;top:13%">6</span><span class="pin" style="left:21.5%;top:91%">7</span></div>
+   <figcaption>Unsloth Desktop 실제 화면. 출처: Unsloth GitHub 저장소 README(github.com/unslothai/unsloth), Studio UI는 AGPL-3.0입니다. 번호는 본 가이드라인이 덧붙였습니다.</figcaption></figure>
+  <div>
+   <span class="lbl">앱 화면 둘러보기</span>
+   <ol>
+    <li><div><span class="k">Model hub</span>: 모델을 검색하고 내려받습니다.</div></li>
+    <li><div><span class="k">Images</span>: 이미지를 만듭니다.</div></li>
+    <li><div>도구 메뉴: <span class="k">Web search</span>, <span class="k">Tools</span>, <span class="k">Deep research</span>, <span class="k">Chat with files</span>, <span class="k">Computer use</span>, <span class="k">Skills</span>를 켜고 끕니다.</div></li>
+    <li><div>모델 선택: 지금 로드된 모델이 표시되며, 눌러서 다른 모델로 바꿉니다.</div></li>
+    <li><div>컨텍스트 사용량: 지금 대화가 쓰는 토큰과 최대 길이입니다.</div></li>
+    <li><div>오른쪽 설정 패널: 컨텍스트 길이와 샘플링 값을 바꿉니다 <span class="pill">추정</span>.</div></li>
+    <li><div>설정(톱니바퀴): <span class="k">Settings</span>를 엽니다. API, Agents, System 항목이 여기에 있습니다.</div></li>
+   </ol>
+  </div>
+ </div></div></section>
 
 <section class="band light" id="model"><div class="wrap two">
  <div>
@@ -286,7 +311,7 @@ brew upgrade --cask unsloth</code></pre></div></details></div></div>
   </tbody></table></div>
   <h3>앱에서 모델 받기</h3>
   <ol class="ui">
-   <li>왼쪽 사이드바에서 <span class="k">New Chat</span>을 누르고, 채팅 화면 왼쪽 위의 <span class="k">Select model</span>을 엽니다.</li>
+   <li>왼쪽 사이드바의 <span class="k">Model hub</span>(앱 화면 1번)를 엽니다. 채팅 입력창의 모델 이름(4번)을 눌러도 같은 목록이 열립니다.</li>
    <li>검색창에 <b class="k" id="dlRepo">unsloth/Qwen4-35B-A3B-GGUF</b>를 입력해 저장소를 고릅니다.</li>
    <li>버전 목록에서 <b class="k" id="dlQuant">UD-Q8_K_XL</b>을 누르면 내려받기가 끝난 뒤 자동으로 로드됩니다. 로드가 끝나면 알림이 표시됩니다.</li>
    <li>모델을 내릴 때는 오른쪽 위의 <span class="k">Eject</span>를 누릅니다.</li>
@@ -299,10 +324,10 @@ brew upgrade --cask unsloth</code></pre></div></details></div></div>
   <h2>컨텍스트와 샘플링 설정</h2>
   <p>기본 컨텍스트가 4096 토큰이어서 에이전트로 쓰면 앞의 내용을 금방 잊습니다.</p>
   <ol class="ui">
-   <li>채팅 화면 오른쪽 설정 패널을 엽니다.</li>
+   <li>오른쪽 위 패널 버튼(앱 화면 6번)을 눌러 설정 패널을 엽니다 <span class="pill">추정</span>.</li>
    <li>컨텍스트 길이를 <b class="k" id="ctxGui">128K</b>로 올리고, 패널 아래쪽에서 모델을 다시 로드합니다.</li>
    <li>같은 패널에 아래 표의 샘플링 값을 넣습니다.</li>
-   <li>채팅 입력창의 도구 막대에서 도구 호출 자동 복구(<span class="k">Self-healing tool calls</span>)를 켭니다.</li>
+   <li>도구 메뉴(3번)에서 <span class="k">Tools</span>를 켜고, 도구 호출 자동 복구(<span class="k">Self-healing tool calls</span>)도 켭니다.</li>
   </ol>
   <div class="tog" role="group" aria-label="샘플링 모드"><button id="mT" aria-pressed="true">THINKING · 에이전트</button><button id="mF" aria-pressed="false">NON-THINKING · 대화</button></div>
   <div class="scroll"><table><thead><tr><th>temperature</th><th>top_p</th><th>top_k</th><th>min_p</th><th>presence</th></tr></thead><tbody><tr id="samp"></tr></tbody></table></div>
@@ -352,7 +377,7 @@ curl http://localhost:8888/v1/chat/completions \
   <p>터미널 없이 쓰려면 Unsloth 채팅을 에이전트로 쓰십시오. 오른쪽의 기본 도구를 켜면 코드 실행, 웹 검색, MCP 도구를 쓸 수 있습니다.</p>
   <p>Hermes, Claude Code 같은 외부 에이전트는 터미널에서 실행되는 프로그램이므로 실행 명령을 한 번 붙여 넣어야 합니다. 명령은 앱이 만들어 줍니다.</p>
   <ol class="ui">
-   <li><span class="k">Settings → Agents</span>를 엽니다.</li>
+   <li>왼쪽 아래 톱니바퀴(앱 화면 7번)를 눌러 <span class="k">Settings → Agents</span>를 엽니다.</li>
    <li>쓸 에이전트를 고르면 로드한 모델과 컨텍스트 길이가 채워진 실행 명령이 표시됩니다.</li>
    <li>명령을 복사해 터미널(응용 프로그램 → 유틸리티 → 터미널)에 붙여 넣고 Return 키를 누릅니다.</li>
   </ol>
@@ -370,7 +395,7 @@ curl http://localhost:8888/v1/chat/completions \
   </div>
   <h3>Unsloth 채팅의 기본 도구</h3>
   <ul>
-   <li>채팅 입력창의 도구 막대에서 코드 실행, 웹 검색, 도구 호출 자동 복구를 켭니다.</li>
+   <li>입력창 왼쪽의 도구 메뉴에서 <span class="k">Tools</span>(코드 실행), <span class="k">Web search</span>, <span class="k">Deep research</span>를 켭니다.</li>
    <li>로컬 폴더를 연결하면 파일 변경이 자동으로 반영되는 RAG로 쓸 수 있습니다.</li>
    <li>도구 막대의 <span class="k">MCP</span> 버튼에는 Context7, Exa, Hugging Face가 기본으로 들어 있습니다. Exa를 켜면 기본 검색 도구는 꺼집니다.</li>
      <li>다른 MCP 서버는 <span class="k">MCP → Add custom MCP</span>에서 주소를 넣고 <span class="k">Test connection</span>, <span class="k">Add server</span> 순서로 추가합니다.</li>
@@ -381,7 +406,7 @@ curl http://localhost:8888/v1/chat/completions \
 <section class="band" id="media" style="border-top:1px solid var(--line)"><div class="wrap">
  <span class="lbl">06 · 이미지·영상</span>
  <h2>이미지·영상 생성 도구 연결</h2>
- <p class="lead">이미지와 영상은 앱의 Images, Video 화면에서 바로 만들 수 있습니다. 채팅 에이전트가 직접 만들게 하려면 마지막 단계의 MCP 서버를 연결합니다.</p>
+ <p class="lead">이미지와 영상은 앱 화면에서 바로 만들 수 있습니다. 채팅 에이전트가 직접 만들게 하려면 마지막 단계의 MCP 서버를 연결합니다.</p>
  <div class="steps">
   <div class="step"><div><h3>메모리를 아끼도록 설정합니다</h3><p><span class="k">Settings → API</span>에서 <span class="k">Switch image and video model by request</span>를 켜십시오. 요청이 들어올 때 필요한 모델만 올리므로 LLM과 함께 쓸 때 메모리를 아낄 수 있습니다.</p></div></div>
   <div class="step"><div><h3>Images 화면에서 이미지를 만듭니다</h3><ol class="ui">
@@ -389,8 +414,8 @@ curl http://localhost:8888/v1/chat/completions \
    <li>모델 목록에서 <b class="k" id="imgGui">FLUX.2 Klein 4B</b>를 골라 내려받습니다.</li>
    <li>프롬프트를 입력하고 생성합니다. 크기, 단계 수, 시드는 화면의 설정에서 바꿉니다 <span class="pill">추정</span>.</li>
   </ol></div></div>
-  <div class="step"><div><h3>Video 화면에서 영상을 만듭니다</h3><ol class="ui">
-   <li>왼쪽 사이드바에서 <span class="k">Video</span>를 엽니다.</li>
+  <div class="step"><div><h3>영상을 만듭니다</h3><ol class="ui">
+   <li>영상 생성 화면을 엽니다. 위 앱 화면의 사이드바에는 Video 메뉴가 보이지 않으므로, Images 화면이나 Model hub에서 영상 모델을 찾으십시오 <span class="pill">추정</span>.</li>
    <li>모델 목록에서 <b class="k" id="vidGui">Wan 2.2 TI2V-5B</b>를 골라 내려받습니다.</li>
    <li>프롬프트를 입력하고 생성합니다. 맥에서는 한 편에 수 분 이상 걸립니다.</li>
   </ol></div></div>
