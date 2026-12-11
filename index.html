@@ -149,6 +149,9 @@ ul{margin:0 0 var(--s3);padding-left:20px;max-width:70ch}li{margin-bottom:var(--
 details{border-top:1px solid var(--line);padding:var(--s3) 0}
 summary{color:var(--ink);font-weight:500;cursor:pointer;min-height:32px}
 details p{margin:var(--s2) 0 0}
+.ui{margin:0 0 var(--s3);padding-left:1.4em;max-width:70ch}.ui li{margin:var(--s2) 0}
+.k{color:var(--ink);font-weight:500;white-space:nowrap}.light .k{color:var(--on-l)}
+details.adv{margin-top:var(--s3)}details.adv summary{font-size:14px}
 .cta{text-align:center}
 .cta h2{margin-inline:auto;max-width:24ch}
 footer{border-top:1px solid var(--line);padding-block:var(--s7) var(--s6);font-size:13px}
@@ -251,13 +254,20 @@ footer{border-top:1px solid var(--line);padding-block:var(--s7) var(--s6);font-s
  <h2>Unsloth Desktop 설치</h2>
  <p class="lead">Unsloth Desktop은 모델 구동, 이미지·영상·음성 생성, 도구 호출, MCP, 외부 에이전트 연결을 한 앱에 담은 오픈소스 앱입니다. 현재 베타 단계입니다.</p>
  <div class="steps">
-  <div class="step"><div><h3>데스크톱 앱을 받습니다</h3><p><a href="https://unsloth.ai/download/mac">unsloth.ai/download/mac</a>에서 .dmg 파일을 받아 응용 프로그램 폴더로 옮긴 뒤 실행하십시오. 처음 실행할 때 8888 포트 사용 여부를 물으면 허용하십시오.</p></div></div>
-  <div class="step"><div><h3>터미널로 설치할 수도 있습니다</h3><p>브라우저에서 쓰는 Studio 버전입니다. 같은 명령으로 업데이트도 됩니다.</p>
+  <div class="step"><div><h3>데스크톱 앱을 받습니다</h3><ol class="ui">
+   <li><a href="https://unsloth.ai/download/mac">unsloth.ai/download/mac</a>에서 <span class="k">Download for macOS</span>를 눌러 .dmg 파일을 받습니다.</li>
+   <li>.dmg 파일을 열고 Unsloth 아이콘을 응용 프로그램 폴더로 끌어 놓습니다.</li>
+   <li>응용 프로그램 폴더나 Launchpad에서 Unsloth를 실행합니다. 8888 포트 사용 여부를 물으면 허용하십시오.</li>
+  </ol>
+  <details class="adv"><summary>터미널로 설치하기 (선택)</summary><p>Homebrew를 쓰는 경우의 방법입니다. 같은 명령으로 업데이트도 됩니다.</p>
    <div class="code"><pre><code>brew install --cask unsloth
-# 또는
-curl -fsSL https://unsloth.ai/install.sh | sh
-
-unsloth studio      # 브라우저에서 http://localhost:8888</code></pre></div></div></div>
+# 업데이트
+brew upgrade --cask unsloth</code></pre></div></details></div></div>
+  <div class="step"><div><h3>Hugging Face 토큰을 등록합니다</h3><p>GGUF 모델을 받으려면 토큰이 필요합니다.</p><ol class="ui">
+   <li><a href="https://huggingface.co/settings/tokens">huggingface.co/settings/tokens</a>에서 새 토큰을 만듭니다. 권한은 <span class="k">Read contents of your repos</span>와 <span class="k">Read contents of public gated repos you can access</span>를 고르십시오.</li>
+   <li>Unsloth의 <span class="k">Settings</span>에서 Hugging Face 토큰 칸에 붙여 넣고 저장합니다 <span class="pill">추정</span>.</li>
+   <li>앱을 종료했다가 다시 실행합니다.</li>
+  </ol></div></div>
   <div class="step"><div><h3>저장 공간을 확보합니다</h3><p>LLM에 40~70GB, 이미지 모델에 10~20GB, 영상 모델에 수십 GB가 필요합니다. 200GB 이상 비워 두기를 권장합니다 <span class="pill">추정</span>. 받은 모델은 <code>~/.cache/huggingface/hub/</code>에 저장됩니다.</p></div></div>
  </div>
 </div></section>
@@ -274,12 +284,26 @@ unsloth studio      # 브라우저에서 http://localhost:8888</code></pre></div
    <tr><td data-l="버전"><b>MLX 4bit</b></td><td class="r" data-l="용량">~35 GB</td><td data-l="특징">MLX 형식. 저장소에 비전·MTP 파일이 함께 있습니다</td></tr>
    <tr><td data-l="버전"><b>gpt-oss-120b MXFP4</b></td><td class="r" data-l="용량">~65 GB</td><td data-l="특징">도구 호출 안정성을 우선할 때의 대안</td></tr>
   </tbody></table></div>
+  <h3>앱에서 모델 받기</h3>
+  <ol class="ui">
+   <li>왼쪽 사이드바에서 <span class="k">New Chat</span>을 누르고, 채팅 화면 왼쪽 위의 <span class="k">Select model</span>을 엽니다.</li>
+   <li>검색창에 <b class="k" id="dlRepo">unsloth/Qwen4-35B-A3B-GGUF</b>를 입력해 저장소를 고릅니다.</li>
+   <li>버전 목록에서 <b class="k" id="dlQuant">UD-Q8_K_XL</b>을 누르면 내려받기가 끝난 뒤 자동으로 로드됩니다. 로드가 끝나면 알림이 표시됩니다.</li>
+   <li>모델을 내릴 때는 오른쪽 위의 <span class="k">Eject</span>를 누릅니다.</li>
+  </ol>
+  <p>위 저장소와 버전은 메모리 분할에서 고른 LLM을 따릅니다.</p>
   <p style="margin-top:16px">GGUF 버전은 모두 두 파일로 나뉘며, 두 번째 파일(12~22GB)은 레이어별 n-gram 임베딩 표입니다. 이 표도 통합 메모리에 올라가므로 위 용량에 포함했습니다. 비전 파일(약 0.9GB)도 포함한 값입니다.</p>
  </div>
  <div>
   <span class="lbl">필수 설정</span>
   <h2>컨텍스트와 샘플링 설정</h2>
-  <p>기본 컨텍스트가 4096 토큰이어서 에이전트로 쓰면 앞의 내용을 금방 잊습니다. 64K~128K로 늘리고, 도구 호출 자동 복구(Self-healing tool calls)를 켜십시오.</p>
+  <p>기본 컨텍스트가 4096 토큰이어서 에이전트로 쓰면 앞의 내용을 금방 잊습니다.</p>
+  <ol class="ui">
+   <li>채팅 화면 오른쪽 설정 패널을 엽니다.</li>
+   <li>컨텍스트 길이를 <b class="k" id="ctxGui">128K</b>로 올리고, 패널 아래쪽에서 모델을 다시 로드합니다.</li>
+   <li>같은 패널에 아래 표의 샘플링 값을 넣습니다.</li>
+   <li>채팅 입력창의 도구 막대에서 도구 호출 자동 복구(<span class="k">Self-healing tool calls</span>)를 켭니다.</li>
+  </ol>
   <div class="tog" role="group" aria-label="샘플링 모드"><button id="mT" aria-pressed="true">THINKING · 에이전트</button><button id="mF" aria-pressed="false">NON-THINKING · 대화</button></div>
   <div class="scroll"><table><thead><tr><th>temperature</th><th>top_p</th><th>top_k</th><th>min_p</th><th>presence</th></tr></thead><tbody><tr id="samp"></tr></tbody></table></div>
   <p style="margin-top:16px">값을 비워 두면 Unsloth가 모델별 권장값을 자동으로 적용합니다.</p>
@@ -290,7 +314,14 @@ unsloth studio      # 브라우저에서 http://localhost:8888</code></pre></div
  <div>
   <span class="lbl">04 · API</span>
   <h2>로컬 API 사용</h2>
-  <p>Settings → API에서 키를 만들면 <code>http://localhost:8888/v1</code>이 OpenAI 호환 서버가 됩니다. Anthropic 형식(<code>/v1/messages</code>)도 지원하므로 Claude Code를 그대로 연결할 수 있습니다.</p>
+  <p>Unsloth를 실행해 두면 다른 앱에서 <code>http://localhost:8888/v1</code>을 OpenAI 호환 서버로 쓸 수 있습니다. Anthropic 형식(<code>/v1/messages</code>)도 지원합니다.</p>
+  <ol class="ui">
+   <li><span class="k">Settings → API</span>에서 API 키를 만들고 복사합니다.</li>
+   <li>연결할 앱의 공급자 설정에서 OpenAI 호환(사용자 지정) 공급자를 고릅니다.</li>
+   <li>주소에 <code>http://localhost:8888/v1</code>, API 키에 복사한 키를 넣습니다.</li>
+   <li>모델 목록을 불러와 Unsloth에 로드한 모델을 고릅니다.</li>
+  </ol>
+  <details class="adv"><summary>터미널로 연결 확인하기 (선택)</summary>
   <div class="code"><pre><code>export UNSLOTH_API_KEY=sk-unsloth-...
 curl http://localhost:8888/v1/models \
   -H "Authorization: Bearer $UNSLOTH_API_KEY"
@@ -299,7 +330,7 @@ curl http://localhost:8888/v1/chat/completions \
   -H "Authorization: Bearer $UNSLOTH_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"model":"모델ID","messages":[{"role":"user","content":"안녕하십니까"}]}'</code></pre></div>
-  <p>모델 ID에는 <code>/v1/models</code> 응답의 <code>id</code> 값을 그대로 쓰십시오.</p>
+  <p>모델 ID에는 <code>/v1/models</code> 응답의 <code>id</code> 값을 그대로 쓰십시오.</p></details>
  </div>
  <div>
   <span class="lbl">주요 엔드포인트</span>
@@ -310,7 +341,7 @@ curl http://localhost:8888/v1/chat/completions \
    <div><code>/v1/videos</code><span>영상 생성 작업, 상태 조회, 내려받기</span></div>
    <div><code>/v1/audio/speech</code><span>음성 합성 (전사와 번역도 지원)</span></div>
   </div>
-  <p style="margin-top:24px">다른 기기에서 쓰려면 <code>unsloth studio --secure</code>로 Cloudflare HTTPS 주소를 엽니다. 이때는 <code>stream:false</code>로 요청하고 강한 비밀번호를 쓰십시오.</p>
+  <p style="margin-top:24px">다른 기기에서 접속하는 설정은 현재 앱 화면에 없어 터미널 명령(<code>unsloth studio --secure</code>)이 필요합니다. Cloudflare HTTPS 주소가 열리며, 이때는 <code>stream:false</code>로 요청하고 강한 비밀번호를 쓰십시오.</p>
  </div>
 </div></section>
 
@@ -318,7 +349,14 @@ curl http://localhost:8888/v1/chat/completions \
  <div>
   <span class="lbl">05 · 에이전트</span>
   <h2>용도별 에이전트 연결</h2>
-  <p><code>unsloth start</code>는 공급자, 모델, 컨텍스트 설정을 자동으로 채운 별도 환경에서 에이전트를 실행합니다. 기존 설정은 바뀌지 않습니다.</p>
+  <p>터미널 없이 쓰려면 Unsloth 채팅을 에이전트로 쓰십시오. 오른쪽의 기본 도구를 켜면 코드 실행, 웹 검색, MCP 도구를 쓸 수 있습니다.</p>
+  <p>Hermes, Claude Code 같은 외부 에이전트는 터미널에서 실행되는 프로그램이므로 실행 명령을 한 번 붙여 넣어야 합니다. 명령은 앱이 만들어 줍니다.</p>
+  <ol class="ui">
+   <li><span class="k">Settings → Agents</span>를 엽니다.</li>
+   <li>쓸 에이전트를 고르면 로드한 모델과 컨텍스트 길이가 채워진 실행 명령이 표시됩니다.</li>
+   <li>명령을 복사해 터미널(응용 프로그램 → 유틸리티 → 터미널)에 붙여 넣고 Return 키를 누릅니다.</li>
+  </ol>
+  <p>아래에서 용도를 고르면 앱이 만드는 명령과 같은 형태의 예시를 볼 수 있습니다. 기존 에이전트 설정은 바뀌지 않습니다.</p>
   <div class="cards" id="agents" role="group" aria-label="용도"></div>
   <div class="code"><pre><code id="agCmd"></code></pre></div>
   <p id="agNote"></p>
@@ -332,9 +370,10 @@ curl http://localhost:8888/v1/chat/completions \
   </div>
   <h3>Unsloth 채팅의 기본 도구</h3>
   <ul>
-   <li>채팅 도구 막대에서 코드 실행, 웹 검색, 도구 호출 자동 복구를 켭니다.</li>
+   <li>채팅 입력창의 도구 막대에서 코드 실행, 웹 검색, 도구 호출 자동 복구를 켭니다.</li>
    <li>로컬 폴더를 연결하면 파일 변경이 자동으로 반영되는 RAG로 쓸 수 있습니다.</li>
-   <li>MCP 버튼에는 Context7, Exa, Hugging Face가 기본으로 들어 있습니다. Exa를 켜면 기본 검색 도구는 꺼집니다.</li>
+   <li>도구 막대의 <span class="k">MCP</span> 버튼에는 Context7, Exa, Hugging Face가 기본으로 들어 있습니다. Exa를 켜면 기본 검색 도구는 꺼집니다.</li>
+     <li>다른 MCP 서버는 <span class="k">MCP → Add custom MCP</span>에서 주소를 넣고 <span class="k">Test connection</span>, <span class="k">Add server</span> 순서로 추가합니다.</li>
   </ul>
  </div>
 </div></section>
@@ -342,18 +381,33 @@ curl http://localhost:8888/v1/chat/completions \
 <section class="band" id="media" style="border-top:1px solid var(--line)"><div class="wrap">
  <span class="lbl">06 · 이미지·영상</span>
  <h2>이미지·영상 생성 도구 연결</h2>
- <p class="lead">Unsloth의 이미지·영상 API를 MCP 도구 4개(<code>generate_image</code>, <code>generate_video</code>, <code>video_status</code>, <code>list_models</code>)로 감싼 서버 unsloth-media-mcp를 함께 제공합니다. 결과물은 <code>~/UnslothMedia/</code>에 저장됩니다.</p>
+ <p class="lead">이미지와 영상은 앱의 Images, Video 화면에서 바로 만들 수 있습니다. 채팅 에이전트가 직접 만들게 하려면 마지막 단계의 MCP 서버를 연결합니다.</p>
  <div class="steps">
-  <div class="step"><div><h3>Unsloth에서 준비합니다</h3><p>Settings → API에서 키를 만들고 Switch image and video model by request를 켜십시오. 요청이 들어올 때 필요한 모델만 올리므로 메모리를 아낄 수 있습니다. Images, Video 화면에서 쓸 모델을 미리 받아 두십시오.</p></div></div>
-  <div class="step"><div><h3>서버를 설치하고 실행합니다</h3>
+  <div class="step"><div><h3>메모리를 아끼도록 설정합니다</h3><p><span class="k">Settings → API</span>에서 <span class="k">Switch image and video model by request</span>를 켜십시오. 요청이 들어올 때 필요한 모델만 올리므로 LLM과 함께 쓸 때 메모리를 아낄 수 있습니다.</p></div></div>
+  <div class="step"><div><h3>Images 화면에서 이미지를 만듭니다</h3><ol class="ui">
+   <li>왼쪽 사이드바에서 <span class="k">Images</span>를 엽니다.</li>
+   <li>모델 목록에서 <b class="k" id="imgGui">FLUX.2 Klein 4B</b>를 골라 내려받습니다.</li>
+   <li>프롬프트를 입력하고 생성합니다. 크기, 단계 수, 시드는 화면의 설정에서 바꿉니다 <span class="pill">추정</span>.</li>
+  </ol></div></div>
+  <div class="step"><div><h3>Video 화면에서 영상을 만듭니다</h3><ol class="ui">
+   <li>왼쪽 사이드바에서 <span class="k">Video</span>를 엽니다.</li>
+   <li>모델 목록에서 <b class="k" id="vidGui">Wan 2.2 TI2V-5B</b>를 골라 내려받습니다.</li>
+   <li>프롬프트를 입력하고 생성합니다. 맥에서는 한 편에 수 분 이상 걸립니다.</li>
+  </ol></div></div>
+  <div class="step"><div><h3>채팅 에이전트에 연결합니다 (선택)</h3><p>에이전트가 대화 중에 이미지·영상을 만들게 하려면 Unsloth의 이미지·영상 API를 MCP 도구 4개(<code>generate_image</code>, <code>generate_video</code>, <code>video_status</code>, <code>list_models</code>)로 감싼 unsloth-media-mcp를 연결합니다. 결과물은 <code>~/UnslothMedia/</code>에 저장됩니다.</p>
+   <ol class="ui">
+    <li>아래 명령으로 서버를 실행합니다. 서버 실행에는 터미널이 필요합니다.</li>
+    <li>Unsloth 채팅의 <span class="k">MCP → Add custom MCP</span>에서 주소 <code>http://127.0.0.1:7090/mcp</code>를 넣고 <span class="k">Test connection</span>, <span class="k">Add server</span>를 누릅니다.</li>
+   </ol>
+   <details class="adv"><summary>서버 실행 명령</summary>
    <div class="code"><pre><code>python3 -m venv ~/.venvs/unsloth-media
 ~/.venvs/unsloth-media/bin/pip install "mcp&gt;=1.20" httpx
 export UNSLOTH_API_KEY=sk-unsloth-...
-~/.venvs/unsloth-media/bin/python server.py --http 7090</code></pre></div></div></div>
-  <div class="step"><div><h3>에이전트에 등록합니다</h3><p>Unsloth 채팅: MCP → Add custom MCP → URL <code>http://127.0.0.1:7090/mcp</code> → Test connection → Add server 순서로 진행하십시오.</p><p>Claude Code:</p>
+~/.venvs/unsloth-media/bin/python server.py --http 7090</code></pre></div>
+   <p>Claude Code에 등록할 때는 다음 명령을 씁니다.</p>
    <div class="code"><pre><code>claude mcp add unsloth-media -e UNSLOTH_API_KEY=$UNSLOTH_API_KEY \
   -- ~/.venvs/unsloth-media/bin/python /경로/server.py</code></pre></div>
-   <p>Hermes와 OpenClaw는 각 에이전트의 MCP 설정에 같은 명령을 stdio 서버로 등록합니다 <span class="pill">추정</span>.</p></div></div>
+   <p>Hermes와 OpenClaw는 각 에이전트의 MCP 설정에 같은 명령을 stdio 서버로 등록합니다 <span class="pill">추정</span>.</p></details></div></div>
  </div>
 </div></section>
 
@@ -387,7 +441,7 @@ export UNSLOTH_API_KEY=sk-unsloth-...
   <details open><summary>대화가 앞의 내용을 금방 잊습니다</summary><p>컨텍스트 길이가 기본값 4096인지 확인하고 64K 이상으로 늘리십시오.</p></details>
   <details><summary>같은 말을 반복합니다</summary><p>더 큰 양자화 버전으로 바꾸거나 presence_penalty를 1.5로 설정하십시오. 아주 작은 양자화에서 자주 생깁니다.</p></details>
   <details><summary>로컬 명령 MCP가 차단됩니다</summary><p>원격·LAN 접속을 켜면 stdio MCP가 차단됩니다. 서버를 127.0.0.1에 HTTP로 띄우고 URL로 추가하십시오. <code>UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1</code>은 네트워크로 로그인한 누구나 맥에서 프로그램을 실행할 수 있게 하므로 피하십시오.</p></details>
-  <details><summary>메모리가 부족합니다</summary><p>메모리 분할에서 영상 모델을 빼 보고, Switch by request를 켜서 필요할 때만 올리십시오.</p></details>
+  <details><summary>메모리가 부족합니다</summary><p>실제 사용량은 <span class="k">Settings → System</span>에서 확인할 수 있습니다. 메모리 분할에서 영상 모델을 빼 보고, Switch image and video model by request를 켜서 필요할 때만 올리십시오.</p></details>
   <details><summary>내려받기 진행률이 보이지 않습니다</summary><p>현재 앱의 알려진 한계입니다. 잠시 기다리면 완료됩니다.</p></details>
  </div>
  <div>
@@ -396,7 +450,7 @@ export UNSLOTH_API_KEY=sk-unsloth-...
   <ul>
    <li>신뢰할 수 있는 MCP 서버만 연결하십시오.</li>
    <li>웹 검색과 MCP를 함께 쓰면 웹 페이지에 숨은 지시가 도구 호출을 일으킬 수 있습니다. 파일 삭제나 전송 같은 민감한 도구는 사람의 확인을 거치도록 두십시오.</li>
-   <li><code>--yolo</code>(확인 없이 실행)는 기본으로 쓰지 마십시오.</li>
+   <li>외부 에이전트의 확인 없이 실행하는 옵션(<code>--yolo</code>)은 기본으로 쓰지 마십시오.</li>
    <li>1조 파라미터급 상용 최상위 모델(Kimi, Mistral Large 4, DeepSeek V4 Pro)은 4bit 파일만 600GB를 넘으므로 512GB 구성에도 올릴 수 없습니다. 그 아래 단계인 DeepSeek V4.1 Flash는 512GB에서 2bit로, GLM-5.3-Flash는 256GB에서 4bit로 올릴 수 있습니다.</li>
   </ul>
  </div>
@@ -467,8 +521,14 @@ const CTX={c32:32768,c64:65536,c128:131072};
 function repoOf(){const id=String(sel.llm);return id.startsWith('c-')?id.slice(2):(REPO[id]||REPO.q8)}
 let onSel=()=>{};
 const LBASE={llm:'Qwen4-35B-A3B 8bit'};
+const QNT={q8:'UD-Q8_K_XL',q6:'UD-Q6_K',q4:'UD-Q4_K_XL',mlx:'MLX 4bit (저장소 하나)',oss:'MXFP4 원본 버전',e4b:'UD-Q4_K_XL',g26:'UD-Q4_K_XL',q38:'UD-Q4_K_XL',glm:'UD-Q4_K_XL',ds:'UD-Q2_K_XL'};
 function renderExtras(){
  const l=get('llm'),im=get('img'),vd=get('vid');
+ const cu=String(sel.llm).startsWith('c-');
+ document.getElementById('dlRepo').textContent=repoOf();document.getElementById('dlQuant').textContent=cu?'모델 카드에서 권장하는 버전':(QNT[sel.llm]||'UD-Q4_K_XL');
+ document.getElementById('ctxGui').textContent=get('ctx')[1];
+ document.getElementById('imgGui').textContent=im[0]==='none'?'FLUX.2 Klein 4B':im[1];
+ document.getElementById('vidGui').textContent=vd[0]==='none'?'Wan 2.2 TI2V-5B':vd[1];
  document.getElementById('bLLM').textContent=String(l[0]).startsWith('c-')?l[1]:l[1].replace(' Q8',' 8bit').replace(' Q6',' 6bit').replace(' Q4',' 4bit').replace(' Q2',' 2bit');
  const media=[im,vd].map(o=>o[0]==='none'?'요청 시 로드':o[1]).join(' · ');
  document.getElementById('bMedia').textContent=media;
